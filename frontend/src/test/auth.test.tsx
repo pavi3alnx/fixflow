@@ -11,6 +11,7 @@ import type { AuthUser, Role } from '../features/auth/types';
 import { safeDestination } from '../routes/paths';
 import { registrationSchema } from '../features/auth/schemas/auth-schemas';
 import { config } from '../lib/config';
+import { AxiosError } from 'axios';
 
 const account: AuthUser = {
   id: 1,
@@ -112,8 +113,62 @@ describe('login and navigation', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Invalid credentials or account unavailable.',
     );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'If you have not verified your email, use the verification link below.',
+    );
     expect(session.token()).toBeNull();
     expect(authApi.me).not.toHaveBeenCalled();
+  });
+  it.each(['ERR_NETWORK', 'ECONNREFUSED', 'ECONNABORTED'])(
+    'shows only connection guidance for %s',
+    async (code) => {
+      vi.spyOn(authApi, 'login').mockRejectedValue(
+        new AxiosError('Connection failed', code),
+      );
+      renderApp();
+      await fillLogin();
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        /^Unable to reach FixFlow\. Check your connection and try again\.$/,
+      );
+      expect(screen.getByRole('alert')).not.toHaveTextContent(
+        'verified your email',
+      );
+      expect(session.token()).toBeNull();
+      expect(authApi.me).not.toHaveBeenCalled();
+    },
+  );
+  it.each([400, 403, 429, 500])(
+    'does not suggest verification for HTTP %s',
+    async (status) => {
+      vi.spyOn(authApi, 'login').mockRejectedValue(
+        new ApiError('Request failed.', status),
+      );
+      renderApp();
+      await fillLogin();
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        /^Request failed\.$/,
+      );
+    },
+  );
+  it('removes previous authentication guidance when a retry fails to connect', async () => {
+    vi.spyOn(authApi, 'login')
+      .mockRejectedValueOnce(
+        new ApiError('Invalid credentials or account unavailable.', 401),
+      )
+      .mockRejectedValueOnce(
+        new AxiosError('Connection failed', 'ERR_NETWORK'),
+      );
+    renderApp();
+    const user = await fillLogin();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'verified your email',
+    );
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /^Unable to reach FixFlow\. Check your connection and try again\.$/,
+      ),
+    );
   });
   it('clears the token if /me fails after login', async () => {
     vi.spyOn(authApi, 'login').mockResolvedValue(token);

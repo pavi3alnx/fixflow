@@ -1,4 +1,5 @@
 import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../../../components/layout/auth-layout';
@@ -10,6 +11,7 @@ import { useAuth } from '../hooks/auth-context';
 import { useAuthForm } from '../hooks/use-auth-form';
 import { loginSchema, type LoginValues } from '../schemas/auth-schemas';
 import { safeDestination } from '../../../routes/paths';
+import { toApiError } from '../../../services/api-client';
 import emailIcon from '../../../assets/login-imgContainer.svg';
 import arrow from '../../../assets/login-imgContainer3.svg';
 import chevron from '../../../assets/login-imgContainer4.svg';
@@ -23,14 +25,21 @@ export function LoginPage() {
     defaultValues: { email: '', password: '' },
   });
   const feedback = useAuthForm(form.setError, ['email', 'password']);
+  const [showVerificationGuidance, setShowVerificationGuidance] =
+    useState(false);
   const state = location.state as { from?: unknown; verified?: boolean } | null;
   const submit = form.handleSubmit(async (input) => {
     feedback.clearError();
+    setShowVerificationGuidance(false);
     try {
       const user = await auth.login(input);
       navigate(safeDestination(state?.from, user.role), { replace: true });
     } catch (error) {
-      feedback.handleError(error);
+      const problem = toApiError(error);
+      // Login deliberately gives the same 401 for invalid or unavailable accounts,
+      // including unverified accounts. Never infer that verification is required.
+      setShowVerificationGuidance(problem.status === 401);
+      feedback.handleError(problem);
     }
   });
   return (
@@ -84,8 +93,9 @@ export function LoginPage() {
           </FormField>
           {feedback.error && (
             <Alert>
-              {feedback.error} If you have not verified your email, use the
-              verification link below.
+              {feedback.error}
+              {showVerificationGuidance &&
+                ' If you have not verified your email, use the verification link below.'}
             </Alert>
           )}
           <Button
