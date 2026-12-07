@@ -1,0 +1,149 @@
+# FixFlow frontend (FF-10)
+
+React + strict TypeScript + Vite, Tailwind CSS 4, React Router, TanStack Query,
+Axios, React Hook Form and Zod. Shared controls follow shadcn/ui's local-source
+composition approach (Radix primitives, Slot, CVA and `cn`); no shadcn CLI or
+runtime is necessary. Radix provides dialog, mobile navigation and account-menu
+keyboard/focus handling. Sonner provides toast feedback. Lucide provides new UI
+icons; approved Figma SVGs are bundled locally. Fontsource packages self-host
+Manrope, Inter and IBM Plex Mono under their included open font licenses.
+Font licenses are also shipped with the app under `public/licenses/`.
+
+## Run
+
+Use Node 22.12+ (tested with 22.19.0) and npm (tested with 10.9.3).
+
+```powershell
+cd frontend
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:5173`. Configure `VITE_API_BASE_URL` with the API origin
+(default `http://localhost:8081`, no `/api` suffix). Set the backend's existing
+`CORS_ALLOWED_ORIGINS=http://localhost:5173`; cookies are not used. Restart Vite
+after changing env values. All `VITE_*` values are public bundle configuration,
+never secrets. Production must serve both app/API with HTTPS. Configure the web
+host to return `index.html` for frontend routes, while routing `/api` to the API
+if using a same-origin deployment. No development proxy bypasses CORS.
+
+Do not start the backend against an unreviewed existing database: Flyway runs
+on startup. Follow the repository's database adoption instructions or use a
+disposable environment. This change does not start, migrate or baseline the
+developer's database. See [backend auth contract](../docs/authentication.md).
+
+## Configuration
+
+- `VITE_UNIVERSITY_EMAIL_DOMAINS`: optional comma-separated exact domains, aligned
+  with backend `UNIVERSITY_EMAIL_DOMAINS`. Without it the UI defers domain
+  validation to the server. It never assumes `.edu` or grants eligibility.
+- `VITE_OTP_RESEND_COOLDOWN_SECONDS`: align with backend `OTP_RESEND_COOLDOWN`
+  (default 60). The API does not expose a cooldown/expiry configuration endpoint.
+  The UI starts a local cooldown after accepted registration/resend; the backend
+  remains authoritative. A reload clears this UI timer; premature resends still
+  receive the backend's generic response. A 429 honors numeric `Retry-After`
+  when readable, otherwise waits 60 seconds. Current CORS does not expose that
+  header to cross-origin JavaScript, so the fallback is necessary.
+
+## Authentication and routes
+
+| Route                                | Purpose                                                           |
+| ------------------------------------ | ----------------------------------------------------------------- |
+| `/`                                  | Campus maintenance landing page                                   |
+| `/login`                             | Sign in with email and password                                   |
+| `/register`                          | Public REPORTER registration                                      |
+| `/verify-email`                      | Six-digit email verification/resend, also for invited technicians |
+| `/reporter`, `/technician`, `/admin` | Role-guarded minimal landing pages                                |
+| `/profile`                           | Read-only current-user details and session information            |
+| `/unauthorized`                      | Authenticated cross-role denial                                   |
+| Other paths                          | Not found                                                         |
+
+Registration posts exactly `fullName`, `email`, `studentStaffId`, `department`,
+`password`. Confirmation is client-only. The backend requires 12–72 characters
+and no more than 72 UTF-8 bytes. No unsupported uppercase/digit/symbol rule is
+invented. Public registration never accepts a role. Duplicate registration and
+ineligible resends keep the backend's generic 202 message. Login 401 cannot
+distinguish unverified, disabled and incorrect credentials: the UI shows the
+generic failure and offers verification without asserting account existence.
+OTP invalid/expired/exhausted codes share the backend's generic 400. Successful
+verification returns to login; it never authenticates automatically.
+
+`POST /api/auth/login` obtains the access token; `GET /api/auth/me` then supplies
+the authoritative account/role. Protected content stays hidden while checking
+that request. Authorization failures on ordinary API requests do not confer
+roles. Backend authorization remains required on every operation. Restore paths
+are restricted to a small allowlist for the authenticated role, preventing
+external and cross-role redirects.
+
+### Token strategy
+
+Access tokens live **only in module memory**. No localStorage, sessionStorage,
+cookies, token URLs, refresh endpoint or refresh logic is used. Reloading or
+closing the tab requires signing in again. This intentionally trades persistence
+for reduced token exposure at rest; XSS could still read an active in-memory
+token. Do not render untrusted HTML, log credentials or enable request-body/
+Authorization logging. Use a restrictive deployment CSP and HTTPS.
+
+Authenticated Axios requests attach Bearer tokens. A token-lifetime timer and
+API 401 responses clear session state and TanStack Query caches; disabling or
+revoking technicians is handled by the API's next 401. Late 401s from an older
+session cannot invalidate a new login. Logout cancels queries, clears cached
+user data and removes the token. The backend has no logout/revocation endpoint;
+logout cannot revoke a token copied elsewhere. Network/server failures do not
+pretend a successful login. No authentication mocks exist in the running app.
+
+No editable profile, password reset, social login, remember-me or full dashboard
+functionality is provided by this issue. Navigation exposes only working FF-10
+pages; future maintenance features have explicit explanatory empty states.
+
+## Design references
+
+Figma file `KaIdLCxuz9H3jTRGFbchrF`, V2 login `4:2`, registration `4:549`,
+verification `4:1624`; shell references `4:93`, `4:354`, `4:1303`, `9:4`.
+Tokens are centralized in `src/styles/global.css`. Login keeps the 5/7 split,
+440px form content, petrol panel, limestone workspace and local architectural
+artwork. Registration adds the two required DTO fields and corrects the Figma
+password checklist. OTP adds the missing form/resend controls. Mobile collapses
+the artwork to a compact brand header. No fabricated metrics or notifications.
+
+## Verification
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run format:check
+```
+
+Tests mock only the API boundary and exercise validation, successful/failed
+login, authoritative `/me`, roles, route protection, redirects, initialization,
+registration DTOs, OTP paste/verification/resend, throttle states, network and
+ProblemDetail errors, session expiry/revocation, logout and sensitive cache
+cleanup. They do not claim a live SMTP/PostgreSQL integration test.
+
+For end-to-end API verification use a **disposable** backend environment with
+approved university domains, email catcher, independent JWT/OTP secrets and the
+configured CORS origin. Register through the UI, read the code from the catcher,
+verify, sign in, view profile and sign out. Verify invalid credentials, invalid
+and expired codes, token expiry and role restrictions with accounts provisioned
+through supported backend mechanisms. Never add public privileged registration.
+
+Responsive review targets: 1440, 1280, 768 and 390px. Check each auth screen,
+keyboard/focus behavior, errors, mobile navigation and overflow. These practices
+target WCAG 2.2 AA; no formal conformance claim is made.
+
+### FF-10 verification performed
+
+- Frontend typecheck, ESLint, automated tests and production build were run.
+- Native Chrome responsive previews reviewed login and registration at 390px,
+  registration at 1440px, and verification at 1280px, 768px and 390px. Local SVG
+  assets and fonts rendered successfully; the missing favicon was corrected.
+- Initial dependency resolution hit an npm 10 internal peer-tree error. A
+  temporary `npx npm@11` invocation installed patched Vitest 4.1.12 without
+  modifying global npm; the final package lockfile uses the regular npm format.
+- Live API/SMTP registration, email delivery, successful login and authenticated
+  shell rendering in Chrome were not verified against a running backend. API
+  behavior and shell roles were exercised through mocked automated tests.
+- Backend files/migrations and the developer's PostgreSQL database were untouched.
