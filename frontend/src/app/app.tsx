@@ -7,6 +7,12 @@ import { VerifyPage } from '../features/auth/pages/verify-page';
 import { ProtectedRoute, PublicRoute } from '../routes/guards';
 import { AppShell } from '../components/layout/app-shell';
 import { LandingPage, ProfilePage, StatusPage, WorkspacePage } from './pages';
+import { DashboardPage } from '../features/reporter/pages/dashboard-page';
+import { MyRequestsPage } from '../features/reporter/pages/my-requests-page';
+import { RequestFormPage } from '../features/reporter/pages/request-form-page';
+import { RequestDetailsPage } from '../features/reporter/pages/request-details-page';
+import { NotificationsPage } from '../features/notifications/components/notifications-page';
+import '../styles/reporter.css';
 function RouteFocus() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -33,7 +39,24 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/profile" element={<ProfilePage />} />
             <Route element={<ProtectedRoute role="REPORTER" />}>
-              <Route path="/reporter" element={<WorkspacePage />} />
+              <Route path="/reporter" element={<DashboardPage />} />
+              <Route path="/reporter/requests" element={<MyRequestsPage />} />
+              <Route
+                path="/reporter/requests/new"
+                element={<RequestFormPage />}
+              />
+              <Route
+                path="/reporter/requests/:id"
+                element={<RequestDetailsPage />}
+              />
+              <Route
+                path="/reporter/requests/:id/edit"
+                element={<RequestFormPage edit />}
+              />
+              <Route
+                path="/reporter/notifications"
+                element={<NotificationsPage />}
+              />
             </Route>
             <Route element={<ProtectedRoute role="TECHNICIAN" />}>
               <Route path="/technician" element={<WorkspacePage />} />

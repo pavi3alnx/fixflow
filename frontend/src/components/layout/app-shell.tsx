@@ -20,10 +20,28 @@ import { useAuth } from '../../features/auth/hooks/auth-context';
 import { roleHomes, roleNames } from '../../routes/paths';
 import { Logo } from '../shared/logo';
 import { Button } from '../ui/button';
+import overviewIcon from '../../assets/reporter/overview.svg';
+import newRequestIcon from '../../assets/reporter/new-request.svg';
+import requestsIcon from '../../assets/reporter/requests.svg';
+import notificationsIcon from '../../assets/reporter/notifications.svg';
+import { useUnreadCount } from '../../features/notifications/hooks/use-notifications';
+
+function UnreadBadge() {
+  const count = useUnreadCount();
+  return count.data?.unreadCount ? (
+    <span
+      className="unread-badge"
+      aria-label={`${count.data.unreadCount} unread notifications`}
+    >
+      {count.data.unreadCount}
+    </span>
+  ) : null;
+}
 
 function Navigation({ close }: { close?: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   if (!user) return null;
   return (
     <>
@@ -33,13 +51,38 @@ function Navigation({ close }: { close?: () => void }) {
       >
         <span className="nav-label">{roleNames[user.role]} workspace</span>
         <NavLink to={roleHomes[user.role]} end onClick={close}>
-          <LayoutDashboard size={18} />
+          {user.role === 'REPORTER' ? (
+            <img src={overviewIcon} alt="" width={20} height={20} />
+          ) : (
+            <LayoutDashboard size={18} />
+          )}
           {user.role === 'TECHNICIAN'
             ? 'Field overview'
             : user.role === 'ADMIN'
               ? 'Operations overview'
               : 'Overview'}
         </NavLink>
+        {user.role === 'REPORTER' && (
+          <>
+            <NavLink to="/reporter/requests/new" onClick={close}>
+              <img src={newRequestIcon} alt="" width={20} height={20} />
+              Report an Issue
+            </NavLink>
+            <NavLink
+              to="/reporter/requests"
+              end={location.pathname === '/reporter/requests/new'}
+              onClick={close}
+            >
+              <img src={requestsIcon} alt="" width={20} height={20} />
+              My Requests
+            </NavLink>
+            <NavLink to="/reporter/notifications" onClick={close}>
+              <img src={notificationsIcon} alt="" width={20} height={20} />
+              Notifications
+              <UnreadBadge />
+            </NavLink>
+          </>
+        )}
         <NavLink to="/profile" onClick={close}>
           <UserRound size={18} />
           My profile
@@ -119,7 +162,17 @@ export function AppShell() {
             {roleNames[user.role]}
             <span aria-hidden="true">›</span>
             <strong>
-              {location.pathname === '/profile' ? 'My profile' : 'Overview'}
+              {location.pathname === '/profile'
+                ? 'My profile'
+                : location.pathname.endsWith('/new')
+                  ? 'Report an Issue'
+                  : location.pathname.endsWith('/edit')
+                    ? 'Edit Request'
+                    : location.pathname.includes('/requests')
+                      ? 'My Requests'
+                      : location.pathname.endsWith('/notifications')
+                        ? 'Notifications'
+                        : 'Overview'}
             </strong>
           </p>
           <Dropdown.Root>

@@ -12,6 +12,8 @@ import { safeDestination } from '../routes/paths';
 import { registrationSchema } from '../features/auth/schemas/auth-schemas';
 import { config } from '../lib/config';
 import { AxiosError } from 'axios';
+import { requestsApi } from '../features/requests/api/requests-api';
+import { notificationsApi } from '../features/notifications/api/notifications-api';
 
 const account: AuthUser = {
   id: 1,
@@ -57,6 +59,17 @@ async function fillLogin() {
 beforeEach(() => {
   session.setToken(null);
   vi.spyOn(authApi, 'me').mockResolvedValue(account);
+  // Auth tests isolate the API boundary of the now-functional reporter home.
+  const empty = {
+    content: [],
+    page: 0,
+    size: 20,
+    totalElements: 0,
+    totalPages: 0,
+  };
+  vi.spyOn(requestsApi, 'list').mockResolvedValue(empty);
+  vi.spyOn(notificationsApi, 'list').mockResolvedValue(empty);
+  vi.spyOn(notificationsApi, 'count').mockResolvedValue({ unreadCount: 0 });
 });
 afterEach(() => {
   session.setToken(null);
