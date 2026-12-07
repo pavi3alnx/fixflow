@@ -1,0 +1,3 @@
+# Keep frontend formatting checks consistent on Windows and Linux.
+frontend/** text=auto eol=lf
+.github/workflows/*.yml text eol=lf

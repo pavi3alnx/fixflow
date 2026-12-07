@@ -109,13 +109,48 @@ the artwork to a compact brand header. No fabricated metrics or notifications.
 
 ## Verification
 
+To reproduce frontend CI locally, use Node.js 22.12+ and npm, then run from the
+repository root:
+
 ```powershell
+cd frontend
+npm ci
 npm run typecheck
 npm run lint
+npm run format:check
 npm test
 npm run build
-npm run format:check
 ```
+
+### GitHub Actions CI and required checks
+
+- [FixFlow Backend CI](../.github/workflows/backend-ci.yml) independently runs
+  Java 21 (Temurin), PostgreSQL 17 and `mvn -B clean verify` in `backend/`, with
+  Maven dependency caching. Its existing workflow is unchanged.
+- [FixFlow Frontend CI](../.github/workflows/frontend-ci.yml) runs on Ubuntu with
+  Node.js 22 and npm caching keyed by `frontend/package-lock.json`. It runs the
+  commands above in `frontend/` using the committed lockfile. Each failed command
+  fails the job; subsequent checks do not hide failures.
+- Both workflows run for pull requests targeting `main` and pushes to `main`.
+  They deliberately have no path filters so required checks also report for
+  backend-only, frontend-only and documentation-only changes. Workflow-level
+  path filters can leave required checks pending indefinitely and block merges.
+- Configure main branch protection to require backend `build-and-test` (from
+  FixFlow Backend CI) and frontend `Frontend checks` (from FixFlow Frontend CI).
+  Select the exact check names shown by GitHub after the first real run. This
+  change does not configure repository branch protection or claim a remote run
+  has passed.
+
+The repository's `.gitattributes` keeps frontend text and workflow YAML on LF
+line endings so Windows checkouts also pass Prettier's formatting check.
+
+Frontend unit tests use jsdom and mock the API boundary. No running backend,
+PostgreSQL, SMTP, Docker, Cloudinary, application secrets or `.env.local` file
+is required for these CI checks. The frontend workflow grants only
+`contents: read` and does not persist checkout credentials.
+
+Deployment/CD is planned for **FF-15**. These workflows only validate changes;
+they do not deploy or publish the application.
 
 Tests mock only the API boundary and exercise validation, successful/failed
 login, authoritative `/me`, roles, route protection, redirects, initialization,
