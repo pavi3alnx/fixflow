@@ -1,4 +1,4 @@
-# FixFlow frontend (FF-10)
+# FixFlow frontend (FF-10 / FF-11)
 
 React + strict TypeScript + Vite, Tailwind CSS 4, React Router, TanStack Query,
 Axios, React Hook Form and Zod. Shared controls follow shadcn/ui's local-source
@@ -48,16 +48,22 @@ developer's database. See [backend auth contract](../docs/authentication.md).
 
 ## Authentication and routes
 
-| Route                                | Purpose                                                           |
-| ------------------------------------ | ----------------------------------------------------------------- |
-| `/`                                  | Campus maintenance landing page                                   |
-| `/login`                             | Sign in with email and password                                   |
-| `/register`                          | Public REPORTER registration                                      |
-| `/verify-email`                      | Six-digit email verification/resend, also for invited technicians |
-| `/reporter`, `/technician`, `/admin` | Role-guarded minimal landing pages                                |
-| `/profile`                           | Read-only current-user details and session information            |
-| `/unauthorized`                      | Authenticated cross-role denial                                   |
-| Other paths                          | Not found                                                         |
+| Route                         | Purpose                                                           |
+| ----------------------------- | ----------------------------------------------------------------- |
+| `/`                           | Campus maintenance landing page                                   |
+| `/login`                      | Sign in with email and password                                   |
+| `/register`                   | Public REPORTER registration                                      |
+| `/verify-email`               | Six-digit email verification/resend, also for invited technicians |
+| `/reporter`                   | Reporter dashboard, counts and recent activity                    |
+| `/reporter/requests`          | My Requests with server search, filters and pagination            |
+| `/reporter/requests/new`      | Request submission and photo upload confirmation                  |
+| `/reporter/requests/:id`      | Request details, history, photos and shared comments              |
+| `/reporter/requests/:id/edit` | Owning reporter OPEN-only editing                                 |
+| `/reporter/notifications`     | Recipient notification center                                     |
+| `/technician`, `/admin`       | Role-guarded minimal landing pages                                |
+| `/profile`                    | Read-only current-user details and session information            |
+| `/unauthorized`               | Authenticated cross-role denial                                   |
+| Other paths                   | Not found                                                         |
 
 Registration posts exactly `fullName`, `email`, `studentStaffId`, `department`,
 `password`. Confirmation is client-only. The backend requires 12–72 characters
@@ -93,9 +99,63 @@ user data and removes the token. The backend has no logout/revocation endpoint;
 logout cannot revoke a token copied elsewhere. Network/server failures do not
 pretend a successful login. No authentication mocks exist in the running app.
 
-No editable profile, password reset, social login, remember-me or full dashboard
-functionality is provided by this issue. Navigation exposes only working FF-10
-pages; future maintenance features have explicit explanatory empty states.
+No editable profile, password reset, social login or remember-me functionality
+is provided. FF-11 adds the reporter workspace; technician/admin dashboards
+remain future work.
+
+## Reporter workspace (FF-11)
+
+See [reporter interface contracts and limitations](../docs/reporter-interface.md)
+for routes, dashboard count queries, full request replacement, upload/retry
+behavior, chronological history, shared comments, notifications and decisions.
+All reporter screens use the existing authenticated API client and backend
+ownership filtering. No reporter ID is accepted as an ownership override.
+
+The dashboard uses paginated `totalElements`, with individual size-1 status
+queries instead of loading all requests. Creation saves the request before
+uploading photos; the confirmation screen retains failed files for explicit
+retry without duplicating the request. Protected photos use authenticated Blob
+downloads with object URL cleanup. Resolution decisions send the exact server
+timestamp and refresh stale state after 409. Notifications use normal query
+refetching, without real-time push.
+
+Use the existing API origin/CORS configuration. Optional public
+`VITE_PHOTO_MAX_BYTES` and `VITE_PHOTO_MAX_FILES` align client guidance with
+backend photo limits (defaults 5242880 bytes / 20 files). The backend validates
+actual content, dimensions, file counts and workflow state. No frontend
+Cloudinary, SMTP or database credentials are required.
+
+Reporter details now use the ownership-checked `reporter-work` endpoint for safe
+technician identity, public resolution summaries and selected final evidence per
+completed episode. Existing private work notes stay private. V10 adds a separate
+nullable summary populated only by the technician's explicit `reporterSummary`;
+legacy or omitted summaries are shown as unavailable, without guessing. See the
+linked contract for pagination, historical episodes and migration compatibility.
+
+### FF-11 verification performed
+
+- The clean lockfile install, TypeScript, ESLint, Prettier, automated tests and
+  production build were run. The original 36 FF-10 tests remain in the suite;
+  auth tests also mock the new dashboard API boundary.
+- V2 references inspected: dashboard `4:93`, report form `4:654`, details
+  `4:1709`, notifications `4:1147`, My Requests `9:4`, edit `9:32`, success
+  `9:64`. Incomplete frames were adapted to the actual API contracts and existing
+  design tokens. Figma was not modified; four navigation SVGs were downloaded
+  and retain their original 20×20 dimensions.
+- Native Chrome review used isolated, temporary API fixtures in 1440px,
+  1280px, 768px and 390px iframe viewports. Dashboard, details/timeline,
+  notifications, mobile form, mobile filters and drawer navigation were reviewed.
+  The preview reported no horizontal overflow or console/unhandled errors at
+  these widths. The temporary review harness was removed before committing.
+- API tests verify Bearer-protected Blob downloads, multipart ISSUE_PHOTO
+  uploads, exact decision timestamps and 401 session expiry. UI tests cover
+  partial upload failure/retry, filters/pagination, stale writes, terminal
+  conversations, ownership-safe errors and reporter-only routing.
+- Live browser-to-backend/SMTP/Cloudinary integration was not executed. The
+  resolution API is covered by disposable PostgreSQL/Testcontainers backend
+  tests and frontend API/UI tests. CI workflows and dependencies are unchanged;
+  the developer's database was not modified. Legacy mixed work logs remain
+  private and are not reconstructed as public summaries.
 
 ## Design references
 

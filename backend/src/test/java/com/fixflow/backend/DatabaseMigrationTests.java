@@ -10,6 +10,28 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DatabaseMigrationTests {
+    @Test void reporterSummaryUpgradePreservesPrivateLegacyNotesAndEvidenceWithoutBackfill() throws SQLException {
+        flyway("9").migrate(); fixture();
+        execute("""
+            INSERT INTO assignments(request_id,technician_id,assigned_by,accepted_at,started_at,resolved_at,ended_at,end_reason,repair_notes)
+            VALUES(1,2,3,current_timestamp,current_timestamp,current_timestamp,current_timestamp,'RESOLVED','Private progress mixed with final notes');
+            INSERT INTO attachments(request_id,uploaded_by,purpose,storage_provider,storage_key,original_filename,media_type,size_bytes)
+            VALUES(1,2,'REPAIR_EVIDENCE','legacy','preserved-key','evidence.png','image/png',100);
+            INSERT INTO assignment_evidence(assignment_id,attachment_id) VALUES(1,1);
+            """);
+        var old = rows("select id,request_id,technician_id,assigned_at,resolved_at,ended_at,end_reason,repair_notes from assignments");
+        var evidence = rows("select assignment_id,attachment_id from assignment_evidence");
+        assertEquals(1,flyway(null).migrate().migrationsExecuted);
+        assertEquals(old,rows("select id,request_id,technician_id,assigned_at,resolved_at,ended_at,end_reason,repair_notes from assignments"));
+        assertEquals(evidence,rows("select assignment_id,attachment_id from assignment_evidence"));
+        assertEquals(List.of("null|"),rows("select resolution_summary from assignments"));
+        rejected("23514","update assignments set resolution_summary='bad' where id=1");
+        execute("update assignments set resolution_summary='Explicit public summary' where id=1");
+        execute("insert into assignments(request_id,technician_id,assigned_by) values(2,2,3)");
+        rejected("23514","update assignments set resolution_summary='Not completed' where request_id=2");
+        assertEquals(0,flyway(null).migrate().migrationsExecuted);
+        flyway(null).validate();
+    }
     @Test
     void communicationUpgradeFromV8PreservesRowsAndAddsScopedReferencesAndDeduplication() throws SQLException {
         flyway("8").migrate();fixture();
@@ -24,7 +46,7 @@ class DatabaseMigrationTests {
         var comments=rows("select id,request_id,author_id,body,created_at from comments");
         var photos=rows("select id,request_id,uploaded_by,storage_key,created_at from attachments");
         var notices=rows("select id,recipient_id,request_id,event_type,title,message,created_at,read_at from notifications");
-        assertEquals(1,flyway(null).migrate().migrationsExecuted);
+        assertEquals(2,flyway(null).migrate().migrationsExecuted);
         assertEquals(comments,rows("select id,request_id,author_id,body,created_at from comments"));
         assertEquals(photos,rows("select id,request_id,uploaded_by,storage_key,created_at from attachments"));
         assertEquals(notices,rows("select id,recipient_id,request_id,event_type,title,message,created_at,read_at from notifications"));
@@ -87,7 +109,7 @@ class DatabaseMigrationTests {
     @Test
     void freshMigrationSeedsIdentityAndIsRepeatable() throws SQLException {
         var f = flyway(null);
-        assertEquals(9, f.migrate().migrationsExecuted);
+        assertEquals(10, f.migrate().migrationsExecuted);
         assertEquals(14, rows("SELECT tablename FROM pg_tables WHERE schemaname='public'").size());
         assertEquals(List.of("1|REPORTER|", "2|TECHNICIAN|", "3|ADMIN|"), rows("SELECT id,name FROM roles ORDER BY id"));
         assertEquals(List.of("CLEANING|", "ELECTRICAL|", "FURNITURE|", "HVAC|", "NETWORK|", "OTHER|", "PLUMBING|"),
@@ -126,7 +148,7 @@ class DatabaseMigrationTests {
         var f = flyway(null);
         assertThrows(FlywayException.class, f::migrate);
         f.baseline();
-        assertEquals(8, f.migrate().migrationsExecuted);
+        assertEquals(9, f.migrate().migrationsExecuted);
         var expanded=identityStructure();
         assertEquals(structure, expanded.stream().filter(row->!row.startsWith("users|administratively_disabled|")&&!row.startsWith("users|token_version|")).toList());
         assertEquals(structure.size()+2,expanded.size());

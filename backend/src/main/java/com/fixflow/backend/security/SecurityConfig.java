@@ -114,6 +114,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH,"/api/admin/maintenance-requests/{id}/assignment").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/api/admin/technicians","/api/admin/technicians/{id}","/api/admin/technicians/{id}/workload","/api/admin/maintenance-requests/{id}/assignments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/api/maintenance-requests/{id}/assignment").hasAnyRole("ADMIN","TECHNICIAN")
+                        .requestMatchers(HttpMethod.GET,"/api/maintenance-requests/{id}/reporter-work").hasRole("REPORTER")
                         .requestMatchers(HttpMethod.GET,"/api/technician/workload").hasRole("TECHNICIAN")
                         .requestMatchers(HttpMethod.PATCH,"/api/technician/maintenance-requests/{id}/accept","/api/technician/maintenance-requests/{id}/start",
                                 "/api/technician/maintenance-requests/{id}/hold","/api/technician/maintenance-requests/{id}/resume",

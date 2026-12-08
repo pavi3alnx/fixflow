@@ -43,6 +43,10 @@ public class Assignment {
     @Column(name = "repair_notes", nullable = true, columnDefinition = "text")
     private String repairNotes;
 
+    // Public final summary only; never copy the combined progress/hold work log.
+    @Column(name = "resolution_summary", columnDefinition = "text")
+    private String resolutionSummary;
+
     @Column(name = "ended_at", nullable = true)
     private Instant endedAt;
 

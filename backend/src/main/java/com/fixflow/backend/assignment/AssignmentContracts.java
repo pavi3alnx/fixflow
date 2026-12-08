@@ -14,9 +14,11 @@ public final class AssignmentContracts {
         public Action { notes=notes==null || notes.isBlank()?null:notes.strip(); }
         @Override public String toString() { return "Action[redacted]"; }
     }
+    // repairNotes remains private. reporterSummary is explicitly intended for the owning reporter.
     public record Resolution(@NotNull Instant expectedUpdatedAt,@NotBlank @Size(min=5,max=10000) String repairNotes,
-                             @Size(max=10) List<@NotNull @Positive Long> evidenceAttachmentIds) {
-        public Resolution { repairNotes=repairNotes==null?null:repairNotes.strip(); evidenceAttachmentIds=evidenceAttachmentIds==null?List.of():List.copyOf(evidenceAttachmentIds); }
+                             @Size(max=10) List<@NotNull @Positive Long> evidenceAttachmentIds,
+                             @Size(min=5,max=10000) String reporterSummary) {
+        public Resolution { repairNotes=repairNotes==null?null:repairNotes.strip(); evidenceAttachmentIds=evidenceAttachmentIds==null?List.of():List.copyOf(evidenceAttachmentIds); reporterSummary=reporterSummary==null?null:reporterSummary.strip(); }
         @Override public String toString() { return "Resolution[redacted]"; }
     }
     public record View(Long id,Long requestId,Long technicianId,Instant assignedAt,Instant acceptedAt,Instant startedAt,

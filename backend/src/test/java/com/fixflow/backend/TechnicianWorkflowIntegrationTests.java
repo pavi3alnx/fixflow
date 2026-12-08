@@ -43,6 +43,7 @@ class TechnicianWorkflowIntegrationTests {
     @Autowired BuildingRepository buildings;
     @Autowired JwtTokens tokens;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ReporterWorkService reporterWork;
     @MockitoBean JavaMailSender sender;
     private User admin,reporter,otherReporter,tech,otherTech;
     private String a,r,otherR,t,otherT;
@@ -89,6 +90,98 @@ class TechnicianWorkflowIntegrationTests {
     }
     private String profileStamp(long userId) throws Exception { return body(read("/api/admin/technicians/"+userId,a).andExpect(status().isOk())).get("updatedAt").asText(); }
 
+    @Test void reporterWorkReadEnforcesOwnershipRolesAndConcealedMissingResources() throws Exception {
+        read(publicPath()+"/reporter-work",r).andExpect(status().isOk()).andExpect(jsonPath("currentAssignment").isEmpty()).andExpect(jsonPath("resolutions.totalElements").value(0));
+        read(publicPath()+"/reporter-work",otherR).andExpect(status().isNotFound());
+        read("/api/maintenance-requests/9223372036854775807/reporter-work",r).andExpect(status().isNotFound());
+        for(String token:List.of(a,t)) read(publicPath()+"/reporter-work",token).andExpect(status().isForbidden());
+        mvc.perform(get(publicPath()+"/reporter-work")).andExpect(status().isUnauthorized());
+        read(publicPath()+"/reporter-work?size=101",r).andExpect(status().isBadRequest());
+        read(publicPath()+"/reporter-work?page=-1",r).andExpect(status().isBadRequest());
+        read(publicPath()+"/assignment",r).andExpect(status().isForbidden());
+        read(adminPath()+"/assignments",r).andExpect(status().isForbidden());
+    }
+    @Test void reporterServiceIndependentlyEnforcesRoleAndOwnership() {
+        var context=org.springframework.security.core.context.SecurityContextHolder.getContext();
+        try {
+            for(String role:List.of("ADMIN","TECHNICIAN")) {
+                context.setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(reporter.getId().toString(),null,
+                        List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_"+role))));
+                assertThrows(org.springframework.security.access.AccessDeniedException.class,()->reporterWork.read(id,0,20));
+            }
+            context.setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(otherReporter.getId().toString(),null,
+                    List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_REPORTER"))));
+            assertThrows(com.fixflow.backend.common.api.ResourceNotFoundException.class,()->reporterWork.read(id,0,20));
+        } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
+    }
+    @Test void reporterReadExposesOnlyFinalSummarySafeIdentityAndExplicitSelectedEvidence() throws Exception {
+        started();long episode=activeAssignment();
+        patchJson(techPath()+"/progress",action("CONFIDENTIAL diagnostic access note"),t).andExpect(status().isOk());
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("currentAssignment.technician.fullName").value(tech.getFullName()))
+                .andExpect(jsonPath("resolutions.totalElements").value(0));
+        long selected=evidence(id,tech.getId(),"REPAIR_EVIDENCE"),unselected=evidence(id,tech.getId(),"REPAIR_EVIDENCE");
+        patchJson(techPath()+"/resolve",Map.of("expectedUpdatedAt",stamp(),"repairNotes","Private final diagnostic details","reporterSummary","Replaced damaged component and tested","evidenceAttachmentIds",List.of(selected)),t).andExpect(status().isOk());
+        var response=read(publicPath()+"/reporter-work",r).andExpect(status().isOk())
+                .andExpect(jsonPath("currentAssignment").isEmpty()).andExpect(jsonPath("currentResolutionAssignmentId").value(episode))
+                .andExpect(jsonPath("resolutions.content[0].summary").value("Replaced damaged component and tested"))
+                .andExpect(jsonPath("resolutions.content[0].evidence.length()").value(1))
+                .andExpect(jsonPath("resolutions.content[0].evidence[0].id").value(selected));
+        var result=body(response);var item=result.get("resolutions").get("content").get(0);
+        assertEquals(5,item.size());assertEquals(2,item.get("technician").size());assertEquals(5,item.get("evidence").get(0).size());
+        String serialized=response.andReturn().getResponse().getContentAsString();
+        for(String secret:List.of("CONFIDENTIAL","Private final diagnostic details",tech.getEmail(),"passwordHash","repairNotes","reassignmentReason","assignedBy","storage_key")) assertFalse(serialized.contains(secret),serialized);
+        assertNotEquals(selected,unselected);
+        assertEquals("Replaced damaged component and tested",jdbc.queryForObject("select resolution_summary from assignments where id=?",String.class,episode));
+        assertTrue(jdbc.queryForObject("select repair_notes from assignments where id=?",String.class,episode).contains("CONFIDENTIAL"));
+        patchJson(publicPath()+"/confirmation",action(null),r).andExpect(status().isOk());
+        patchJson(adminPath()+"/status",Map.of("status","CLOSED","expectedUpdatedAt",stamp()),a).andExpect(status().isOk());
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("currentResolutionAssignmentId").value(episode));
+    }
+    @Test void reporterWorkPreservesResolutionCyclesAndNeverTreatsOldResolutionAsCurrentAfterReopening() throws Exception {
+        started();long first=activeAssignment(),oldPhoto=evidence(id,tech.getId(),"REPAIR_EVIDENCE");resolve(t,List.of(oldPhoto)).andExpect(status().isOk());
+        patchJson(publicPath()+"/reopening",action("Fault still persists"),r).andExpect(status().isOk());
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("currentResolutionAssignmentId").isEmpty()).andExpect(jsonPath("resolutions.totalElements").value(1));
+        patchJson(adminPath()+"/status",Map.of("status","VERIFIED","expectedUpdatedAt",stamp()),a).andExpect(status().isOk());
+        assign(otherTech.getId(),false,stamp()).andExpect(status().isCreated());long second=activeAssignment();
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("currentAssignment.technician.id").value(otherTech.getId())).andExpect(jsonPath("currentResolutionAssignmentId").isEmpty());
+        patchJson(techPath()+"/accept",action(null),otherT).andExpect(status().isOk());patchJson(techPath()+"/start",action(null),otherT).andExpect(status().isOk());
+        long nextPhoto=evidence(id,otherTech.getId(),"REPAIR_EVIDENCE");resolve(otherT,List.of(nextPhoto)).andExpect(status().isOk());
+        read(publicPath()+"/reporter-work?size=1&page=0",r).andExpect(jsonPath("resolutions.totalElements").value(2)).andExpect(jsonPath("resolutions.totalPages").value(2))
+                .andExpect(jsonPath("resolutions.content[0].assignmentId").value(first)).andExpect(jsonPath("resolutions.content[0].evidence[0].id").value(oldPhoto));
+        read(publicPath()+"/reporter-work?size=1&page=1",r).andExpect(jsonPath("currentResolutionAssignmentId").value(second))
+                .andExpect(jsonPath("resolutions.content[0].assignmentId").value(second)).andExpect(jsonPath("resolutions.content[0].evidence[0].id").value(nextPhoto));
+    }
+    @Test void legacyMixedNotesRemainUnavailableAndReassignedWorkIsNotACompletedResolution() throws Exception {
+        started();long old=activeAssignment();patchJson(techPath()+"/progress",action("Private historical work note"),t).andExpect(status().isOk());
+        assign(otherTech.getId(),true,stamp()).andExpect(status().isOk());
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("currentAssignment.technician.id").value(otherTech.getId())).andExpect(jsonPath("resolutions.totalElements").value(0));
+        patchJson(techPath()+"/accept",action(null),otherT).andExpect(status().isOk());patchJson(techPath()+"/start",action(null),otherT).andExpect(status().isOk());
+        long current=activeAssignment();resolve(otherT,List.of()).andExpect(status().isOk());
+        jdbc.update("update assignments set resolution_summary=null,repair_notes='Confidential legacy combined log' where id=?",current);
+        var result=read(publicPath()+"/reporter-work",r).andExpect(jsonPath("resolutions.content[0].summary").isEmpty()).andExpect(jsonPath("resolutions.content[0].evidence").isEmpty());
+        assertFalse(result.andReturn().getResponse().getContentAsString().contains("Confidential"));assertNotEquals(old,current);
+    }
+    @Test void existingResolutionClientsKeepNotesPrivateAndInvalidPublicSummariesRollBack() throws Exception {
+        started();long episode=activeAssignment();
+        patchJson(techPath()+"/resolve",Map.of("expectedUpdatedAt",stamp(),"repairNotes","Private final diagnostic","reporterSummary","bad"),t).andExpect(status().isBadRequest());
+        assertEquals(episode,activeAssignment());
+        assertNull(jdbc.queryForObject("select resolution_summary from assignments where id=?",String.class,episode));
+        resolve(t,List.of()).andExpect(status().isOk());
+        var result=read(publicPath()+"/reporter-work",r).andExpect(status().isOk()).andExpect(jsonPath("resolutions.content[0].summary").isEmpty());
+        assertFalse(result.andReturn().getResponse().getContentAsString().contains("Replaced damaged component and tested"));
+    }
+    @Test void selectedEvidenceReadRejectsCorruptCrossRequestAndCrossEpisodeLinks() throws Exception {
+        started();long episode=activeAssignment();long photo=evidence(id,tech.getId(),"REPAIR_EVIDENCE");resolve(t,List.of(photo)).andExpect(status().isOk());
+        long otherRequest=body(postJson("/api/maintenance-requests",Map.of("title","Unrelated issue","description","Other reporter","buildingId",buildingId,"categoryId",1,"suggestedPriority","LOW"),otherR).andExpect(status().isCreated())).get("id").asLong();
+        long unrelated=evidence(id,tech.getId(),"REPAIR_EVIDENCE");
+        jdbc.update("update attachments set request_id=? where id=?",otherRequest,unrelated);
+        jdbc.update("insert into assignment_evidence(assignment_id,attachment_id) values(?,?)",episode,unrelated);
+        long otherEpisode=jdbc.queryForObject("insert into assignments(request_id,technician_id,assigned_by) values(?,?,?) returning id",Long.class,otherRequest,tech.getId(),admin.getId());
+        long wrongEpisode=evidence(id,tech.getId(),"REPAIR_EVIDENCE");
+        jdbc.update("update attachments set assignment_id=? where id=?",otherEpisode,wrongEpisode);
+        jdbc.update("insert into assignment_evidence(assignment_id,attachment_id) values(?,?)",episode,wrongEpisode);
+        read(publicPath()+"/reporter-work",r).andExpect(jsonPath("resolutions.content[0].evidence.length()").value(1));
+    }
     @Test void secureTechnicianProvisioningReusesOtpAndPasswordAuthentication() throws Exception {
         String email=UUID.randomUUID()+"@university.example";var input=registration(email.toUpperCase(Locale.ROOT));input.put("role","ADMIN");input.put("enabled",true);input.put("emailVerified",true);
         var profile=body(postJson("/api/admin/technicians",input,a).andExpect(status().isCreated()).andExpect(jsonPath("enabled").value(false)).andExpect(jsonPath("emailVerified").value(false)));

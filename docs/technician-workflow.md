@@ -109,6 +109,14 @@ Resolution example:
 {"expectedUpdatedAt":"2026-11-27T09:00:00.123456Z","repairNotes":"Replaced defective component and tested operation","evidenceAttachmentIds":[91,92]}
 ```
 
+FF-11 adds optional `reporterSummary` (5 to 10000 trimmed characters) to resolution
+input. It is explicitly shared with the owning reporter through the
+[reporter work read contract](reporter-interface.md#authorized-assignment-and-resolution-contract).
+`repairNotes` remains private, including final diagnostic notes; it is never
+copied into the public summary. Omission preserves existing client behavior and
+returns a null reporter summary. V10 adds only the nullable summary column and
+constraints; legacy combined logs are preserved without public backfill.
+
 Repair notes require 5–10000 characters. Up to ten distinct evidence IDs are
 optional. Each must already be this technician's REPAIR_EVIDENCE attachment
 for this request, created no earlier than this assignment and never linked to

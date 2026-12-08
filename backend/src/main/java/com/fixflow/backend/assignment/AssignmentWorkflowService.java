@@ -94,6 +94,8 @@ public class AssignmentWorkflowService {
         evidence.attach(assignment.getId(),id,writer.actorId(),input.evidenceAttachmentIds());
         Instant now=eventTime(request);append(assignment,input.repairNotes(),now);
         assignment.setResolvedAt(now);assignment.setEndedAt(now);assignment.setEndReason(AssignmentEndReason.RESOLVED);
+        if(input.reporterSummary()!=null) requireNote(input.reporterSummary(),10000);
+        assignment.setResolutionSummary(input.reporterSummary());
         writer.transition(request,RequestStatus.RESOLVED,null);assignments.flush();return RequestResponse.from(request);
     }
     @Transactional @PreAuthorize("hasRole('REPORTER')")
