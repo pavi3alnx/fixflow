@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { CategorySuggestion } from './category-suggestion';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
@@ -47,6 +49,14 @@ export function RequestForm({
         },
   });
   const buildingId = form.watch('buildingId');
+  const description = form.watch('description');
+  const categoryId = form.watch('categoryId');
+  const [suggestedCategory, setSuggestedCategory] = useState<{
+    id: number;
+    code: string;
+    name: string;
+    active: boolean;
+  }>();
   return (
     <form
       className="request-form"
@@ -90,6 +100,28 @@ export function RequestForm({
             {...form.register('description')}
           />
         </FormField>
+        <CategorySuggestion
+          description={description}
+          categoryId={categoryId}
+          onApply={(value) => {
+            if (
+              value.categoryId !== null &&
+              value.categoryCode &&
+              value.categoryName
+            ) {
+              form.setValue('categoryId', value.categoryId, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+              setSuggestedCategory({
+                id: value.categoryId,
+                code: value.categoryCode,
+                name: value.categoryName,
+                active: true,
+              });
+            }
+          }}
+        />
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor="request-building">Building</label>
@@ -149,7 +181,7 @@ export function RequestForm({
               render={({ field }) => (
                 <CatalogSelect
                   id="request-category"
-                  existing={existing?.category}
+                  existing={suggestedCategory ?? existing?.category}
                   resource="categories"
                   value={field.value}
                   onChange={field.onChange}

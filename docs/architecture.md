@@ -204,3 +204,7 @@ MockMvc. Its POST controller exists only in test sources. Run from `backend`:
 ## FF-12 operations frontend
 
 The React application now provides guarded technician and administrator modules alongside the reporter interface. Shared request rendering and authenticated attachment downloads are reused. The backend adds only an actor-scoped ended-assignment read endpoint, an ADMIN safe user directory with reporter-only updates, and a pending-acceptance workload count; no schema migration is required. See [Operations interface](operations-interface.md) for contracts, security boundaries, routes, tests and live-integration limits.
+
+## FF-13 advisory category inference
+
+The optional ml-service uses a trusted local TF-IDF/Logistic Regression pipeline behind authenticated internal FastAPI. REPORTER-only Spring suggestions validate model output and map stable codes to active catalog IDs. React requires explicit application; existing request creation remains independent. There is no database schema change. See [ML category suggestion](ml-category-suggestion.md) for configuration, synthetic evaluation results and limitations, failure behavior, privacy and verification.

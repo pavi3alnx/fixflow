@@ -1,3 +1,7 @@
 # Keep frontend formatting checks consistent on Windows and Linux.
 frontend/** text=auto eol=lf
 .github/workflows/*.yml text eol=lf
+
+# Portable ML data/source text; serialized models must retain their exact bytes.
+ml-service/** text=auto eol=lf
+*.joblib binary

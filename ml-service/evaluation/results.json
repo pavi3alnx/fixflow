@@ -1,0 +1,447 @@
+{
+  "modelVersion": "ff13-v1-c0240e819054",
+  "datasetSha256": "c0240e819054742266252fb71ef41ebcc652a4900b2c862913af54cc81e721d6",
+  "synthetic": true,
+  "seed": 13013,
+  "labels": [
+    "ELECTRICAL",
+    "PLUMBING",
+    "HVAC",
+    "FURNITURE",
+    "NETWORK",
+    "CLEANING",
+    "OTHER"
+  ],
+  "python": "3.13.15",
+  "dependencies": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "classDistribution": {
+    "ELECTRICAL": 25,
+    "PLUMBING": 25,
+    "HVAC": 25,
+    "FURNITURE": 25,
+    "NETWORK": 25,
+    "CLEANING": 25,
+    "OTHER": 25
+  },
+  "trainCount": 133,
+  "testCount": 42,
+  "trainIds": [
+    "ELECTRICAL-01",
+    "ELECTRICAL-02",
+    "ELECTRICAL-03",
+    "ELECTRICAL-04",
+    "ELECTRICAL-06",
+    "ELECTRICAL-08",
+    "ELECTRICAL-09",
+    "ELECTRICAL-11",
+    "ELECTRICAL-12",
+    "ELECTRICAL-13",
+    "ELECTRICAL-14",
+    "ELECTRICAL-16",
+    "ELECTRICAL-18",
+    "ELECTRICAL-19",
+    "ELECTRICAL-20",
+    "ELECTRICAL-21",
+    "ELECTRICAL-23",
+    "ELECTRICAL-24",
+    "PLUMBING-01",
+    "PLUMBING-02",
+    "PLUMBING-03",
+    "PLUMBING-04",
+    "PLUMBING-05",
+    "PLUMBING-06",
+    "PLUMBING-08",
+    "PLUMBING-11",
+    "PLUMBING-13",
+    "PLUMBING-14",
+    "PLUMBING-15",
+    "PLUMBING-17",
+    "PLUMBING-18",
+    "PLUMBING-19",
+    "PLUMBING-21",
+    "PLUMBING-22",
+    "PLUMBING-23",
+    "PLUMBING-24",
+    "HVAC-01",
+    "HVAC-03",
+    "HVAC-04",
+    "HVAC-06",
+    "HVAC-07",
+    "HVAC-08",
+    "HVAC-10",
+    "HVAC-11",
+    "HVAC-13",
+    "HVAC-14",
+    "HVAC-15",
+    "HVAC-16",
+    "HVAC-18",
+    "HVAC-19",
+    "HVAC-21",
+    "HVAC-22",
+    "HVAC-23",
+    "HVAC-24",
+    "FURNITURE-01",
+    "FURNITURE-02",
+    "FURNITURE-03",
+    "FURNITURE-04",
+    "FURNITURE-05",
+    "FURNITURE-06",
+    "FURNITURE-07",
+    "FURNITURE-08",
+    "FURNITURE-11",
+    "FURNITURE-12",
+    "FURNITURE-14",
+    "FURNITURE-16",
+    "FURNITURE-17",
+    "FURNITURE-18",
+    "FURNITURE-20",
+    "FURNITURE-21",
+    "FURNITURE-23",
+    "FURNITURE-24",
+    "NETWORK-01",
+    "NETWORK-02",
+    "NETWORK-03",
+    "NETWORK-04",
+    "NETWORK-05",
+    "NETWORK-06",
+    "NETWORK-07",
+    "NETWORK-08",
+    "NETWORK-11",
+    "NETWORK-12",
+    "NETWORK-14",
+    "NETWORK-15",
+    "NETWORK-16",
+    "NETWORK-17",
+    "NETWORK-18",
+    "NETWORK-20",
+    "NETWORK-21",
+    "NETWORK-22",
+    "CLEANING-01",
+    "CLEANING-04",
+    "CLEANING-05",
+    "CLEANING-07",
+    "CLEANING-08",
+    "CLEANING-09",
+    "CLEANING-10",
+    "CLEANING-12",
+    "CLEANING-14",
+    "CLEANING-15",
+    "CLEANING-16",
+    "CLEANING-17",
+    "CLEANING-18",
+    "CLEANING-19",
+    "CLEANING-20",
+    "CLEANING-21",
+    "CLEANING-22",
+    "CLEANING-23",
+    "OTHER-01",
+    "OTHER-02",
+    "OTHER-03",
+    "OTHER-06",
+    "OTHER-09",
+    "OTHER-11",
+    "OTHER-12",
+    "OTHER-13",
+    "OTHER-14",
+    "OTHER-15",
+    "OTHER-16",
+    "OTHER-17",
+    "OTHER-18",
+    "OTHER-19",
+    "OTHER-20",
+    "OTHER-21",
+    "OTHER-22",
+    "OTHER-24",
+    "ELECTRICAL-01b",
+    "PLUMBING-01b",
+    "HVAC-01b",
+    "FURNITURE-01b",
+    "NETWORK-01b",
+    "CLEANING-01b",
+    "OTHER-01b"
+  ],
+  "testIds": [
+    "ELECTRICAL-05",
+    "ELECTRICAL-07",
+    "ELECTRICAL-10",
+    "ELECTRICAL-15",
+    "ELECTRICAL-17",
+    "ELECTRICAL-22",
+    "PLUMBING-07",
+    "PLUMBING-09",
+    "PLUMBING-10",
+    "PLUMBING-12",
+    "PLUMBING-16",
+    "PLUMBING-20",
+    "HVAC-02",
+    "HVAC-05",
+    "HVAC-09",
+    "HVAC-12",
+    "HVAC-17",
+    "HVAC-20",
+    "FURNITURE-09",
+    "FURNITURE-10",
+    "FURNITURE-13",
+    "FURNITURE-15",
+    "FURNITURE-19",
+    "FURNITURE-22",
+    "NETWORK-09",
+    "NETWORK-10",
+    "NETWORK-13",
+    "NETWORK-19",
+    "NETWORK-23",
+    "NETWORK-24",
+    "CLEANING-02",
+    "CLEANING-03",
+    "CLEANING-06",
+    "CLEANING-11",
+    "CLEANING-13",
+    "CLEANING-24",
+    "OTHER-04",
+    "OTHER-05",
+    "OTHER-07",
+    "OTHER-08",
+    "OTHER-10",
+    "OTHER-23"
+  ],
+  "testDistribution": {
+    "ELECTRICAL": 6,
+    "PLUMBING": 6,
+    "HVAC": 6,
+    "FURNITURE": 6,
+    "NETWORK": 6,
+    "CLEANING": 6,
+    "OTHER": 6
+  },
+  "cvBestMacroF1": 0.4503674896532039,
+  "parameters": {
+    "classifier__C": 1.0
+  },
+  "accuracy": 0.5476190476190477,
+  "baselineAccuracy": 0.14285714285714285,
+  "classificationReport": {
+    "ELECTRICAL": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 6.0
+    },
+    "PLUMBING": {
+      "precision": 0.6666666666666666,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.6666666666666666,
+      "support": 6.0
+    },
+    "HVAC": {
+      "precision": 0.5,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.625,
+      "support": 6.0
+    },
+    "FURNITURE": {
+      "precision": 0.5714285714285714,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.6153846153846154,
+      "support": 6.0
+    },
+    "NETWORK": {
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1-score": 0.6,
+      "support": 6.0
+    },
+    "CLEANING": {
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1-score": 0.9090909090909091,
+      "support": 6.0
+    },
+    "OTHER": {
+      "precision": 0.25,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.2857142857142857,
+      "support": 6.0
+    },
+    "accuracy": 0.5476190476190477,
+    "macro avg": {
+      "precision": 0.5340136054421769,
+      "recall": 0.5476190476190477,
+      "f1-score": 0.5288366395509253,
+      "support": 42.0
+    },
+    "weighted avg": {
+      "precision": 0.5340136054421769,
+      "recall": 0.5476190476190477,
+      "f1-score": 0.5288366395509253,
+      "support": 42.0
+    }
+  },
+  "confusionMatrix": [
+    [
+      0,
+      1,
+      2,
+      1,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      4,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      4,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      3,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      5,
+      0
+    ],
+    [
+      0,
+      1,
+      2,
+      1,
+      0,
+      0,
+      2
+    ]
+  ],
+  "errors": [
+    {
+      "id": "ELECTRICAL-05",
+      "expected": "ELECTRICAL",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "ELECTRICAL-07",
+      "expected": "ELECTRICAL",
+      "predicted": "HVAC"
+    },
+    {
+      "id": "ELECTRICAL-10",
+      "expected": "ELECTRICAL",
+      "predicted": "PLUMBING"
+    },
+    {
+      "id": "ELECTRICAL-15",
+      "expected": "ELECTRICAL",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "ELECTRICAL-17",
+      "expected": "ELECTRICAL",
+      "predicted": "HVAC"
+    },
+    {
+      "id": "ELECTRICAL-22",
+      "expected": "ELECTRICAL",
+      "predicted": "FURNITURE"
+    },
+    {
+      "id": "PLUMBING-10",
+      "expected": "PLUMBING",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "PLUMBING-20",
+      "expected": "PLUMBING",
+      "predicted": "NETWORK"
+    },
+    {
+      "id": "HVAC-17",
+      "expected": "HVAC",
+      "predicted": "ELECTRICAL"
+    },
+    {
+      "id": "FURNITURE-10",
+      "expected": "FURNITURE",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "FURNITURE-15",
+      "expected": "FURNITURE",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "NETWORK-09",
+      "expected": "NETWORK",
+      "predicted": "OTHER"
+    },
+    {
+      "id": "NETWORK-10",
+      "expected": "NETWORK",
+      "predicted": "ELECTRICAL"
+    },
+    {
+      "id": "NETWORK-23",
+      "expected": "NETWORK",
+      "predicted": "HVAC"
+    },
+    {
+      "id": "CLEANING-06",
+      "expected": "CLEANING",
+      "predicted": "FURNITURE"
+    },
+    {
+      "id": "OTHER-07",
+      "expected": "OTHER",
+      "predicted": "FURNITURE"
+    },
+    {
+      "id": "OTHER-08",
+      "expected": "OTHER",
+      "predicted": "HVAC"
+    },
+    {
+      "id": "OTHER-10",
+      "expected": "OTHER",
+      "predicted": "HVAC"
+    },
+    {
+      "id": "OTHER-23",
+      "expected": "OTHER",
+      "predicted": "PLUMBING"
+    }
+  ],
+  "artifactSha256": "1e70d473cb14474b11a4e2656835eb4c077435bc4ab133e2402936ff959f95fa"
+}

@@ -127,6 +127,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST,"/api/maintenance-requests/{id}/comments").hasAnyRole("REPORTER","TECHNICIAN","ADMIN")
                         .requestMatchers(HttpMethod.POST,"/api/maintenance-requests/{id}/attachments").hasAnyRole("REPORTER","TECHNICIAN")
                         .requestMatchers(HttpMethod.PATCH,"/api/notifications/{id}/read","/api/notifications/read-all").hasAnyRole("REPORTER","TECHNICIAN","ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/ml/category-suggestion").hasRole("REPORTER")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o
                         .authenticationEntryPoint((req, res, ex) -> {
