@@ -115,7 +115,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,"/api/admin/technicians","/api/admin/technicians/{id}","/api/admin/technicians/{id}/workload","/api/admin/maintenance-requests/{id}/assignments").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,"/api/maintenance-requests/{id}/assignment").hasAnyRole("ADMIN","TECHNICIAN")
                         .requestMatchers(HttpMethod.GET,"/api/maintenance-requests/{id}/reporter-work").hasRole("REPORTER")
-                        .requestMatchers(HttpMethod.GET,"/api/technician/workload").hasRole("TECHNICIAN")
+                        .requestMatchers(HttpMethod.GET,"/api/technician/workload","/api/technician/work-history").hasRole("TECHNICIAN")
+                        .requestMatchers(HttpMethod.GET,"/api/admin/users","/api/admin/users/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/admin/users/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH,"/api/technician/maintenance-requests/{id}/accept","/api/technician/maintenance-requests/{id}/start",
                                 "/api/technician/maintenance-requests/{id}/hold","/api/technician/maintenance-requests/{id}/resume",
                                 "/api/technician/maintenance-requests/{id}/progress","/api/technician/maintenance-requests/{id}/resolve").hasRole("TECHNICIAN")

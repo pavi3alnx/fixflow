@@ -52,7 +52,8 @@ public class TechnicianService {
         technician(id);
         var rows=jdbc.query("select r.status,r.priority,count(*) as total from assignments a join maintenance_requests r on r.id=a.request_id where a.technician_id=? and a.ended_at is null group by r.status,r.priority order by r.status,r.priority",
                 (rs,n)->new Bucket(rs.getString("status"),rs.getString("priority"),rs.getLong("total")),id);
-        return new Workload(rows.stream().mapToLong(Bucket::count).sum(),rows);
+        long pending=jdbc.queryForObject("select count(*) from assignments where technician_id=? and ended_at is null and accepted_at is null",Long.class,id);
+        return new Workload(rows.stream().mapToLong(Bucket::count).sum(),rows,pending);
     }
     @PreAuthorize("hasRole('TECHNICIAN')") public Workload ownWorkload() {
         long id=Long.parseLong(org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName());

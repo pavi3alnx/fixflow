@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { requestsApi } from '../api/requests-api';
 import { session, toApiError } from '../../../services/api-client';
 import { useQueryClient } from '@tanstack/react-query';
+import type { Attachment } from '../types';
 export interface PhotoUpload {
   key: number;
   file: File;
   state: 'selected' | 'uploading' | 'uploaded' | 'failed';
   percent: number;
   error?: string;
+  attachment?: Attachment;
 }
 const configuredLimit = (value: unknown, fallback: number, max: number) => {
   const parsed = Number(value);
@@ -23,7 +25,9 @@ export const photoLimits = {
   ),
   files: configuredLimit(import.meta.env.VITE_PHOTO_MAX_FILES, 20, 100),
 };
-export function usePhotoUploads() {
+export function usePhotoUploads(
+  purpose: 'ISSUE_PHOTO' | 'REPAIR_EVIDENCE' = 'ISSUE_PHOTO',
+) {
   const cache = useQueryClient();
   const [photos, setPhotos] = useState<PhotoUpload[]>([]);
   const [error, setError] = useState('');
@@ -84,14 +88,15 @@ export function usePhotoUploads() {
     };
     update({ state: 'uploading', error: undefined, percent: 0 });
     try {
-      await requestsApi.upload(
+      const attachment = await requestsApi.upload(
         id,
         photo.file,
         (percent) => update({ percent }),
         controller.signal,
+        purpose,
       );
       if (!active.current || session.token() !== startingToken.current) return;
-      update({ state: 'uploaded', percent: 100 });
+      update({ state: 'uploaded', percent: 100, attachment });
       await cache.invalidateQueries({
         queryKey: ['requests', id, 'attachments'],
       });

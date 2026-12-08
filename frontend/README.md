@@ -242,3 +242,7 @@ target WCAG 2.2 AA; no formal conformance claim is made.
   shell rendering in Chrome were not verified against a running backend. API
   behavior and shell roles were exercised through mocked automated tests.
 - Backend files/migrations and the developer's PostgreSQL database were untouched.
+
+## FF-12 operations interfaces
+
+Technician and administrator workspaces now use the real role-scoped request, assignment, workflow, catalog and notification APIs. See [Operations interface](../docs/operations-interface.md) for routes, onboarding, reporter-summary privacy, repair evidence, exact concurrency tokens, user-management boundaries, own work history and verification limits. Both CI workflows remain unchanged; CD remains planned for FF-15.

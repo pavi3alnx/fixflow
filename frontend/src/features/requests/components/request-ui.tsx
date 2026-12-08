@@ -70,7 +70,13 @@ export function PageHeading({
     </header>
   );
 }
-export function RequestCard({ request }: { request: MaintenanceRequest }) {
+export function RequestCard({
+  request,
+  base = '/reporter',
+}: {
+  request: MaintenanceRequest;
+  base?: string;
+}) {
   return (
     <Card className="request-card">
       <div className="request-card-top">
@@ -81,7 +87,7 @@ export function RequestCard({ request }: { request: MaintenanceRequest }) {
         </span>
       </div>
       <h3>
-        <Link to={`/reporter/requests/${request.id}`}>
+        <Link to={`${base}/requests/${request.id}`}>
           {request.title}
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
