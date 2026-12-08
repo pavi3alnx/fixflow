@@ -4,6 +4,7 @@ import type {
   Page,
 } from '../features/requests/types';
 import type { Notification } from '../features/notifications/api/notifications-api';
+import type { ReporterWork } from '../features/requests/types';
 import type { AuthUser } from '../features/auth/types';
 export const reporter: AuthUser = {
   id: 1,
@@ -87,3 +88,16 @@ export const attachment: Attachment = {
   sizeBytes: 128,
   createdAt: request.createdAt,
 };
+export const reporterWork: ReporterWork = {
+  currentAssignment: null,
+  currentResolutionAssignmentId: null,
+  resolutions: page([]),
+};
+export const resolutionEpisode: ReporterWork['resolutions']['content'][number] =
+  {
+    assignmentId: 8,
+    technician: { id: 2, fullName: 'Alex Technician' },
+    resolvedAt: request.updatedAt,
+    summary: 'Replaced the light and tested operation.',
+    evidence: [attachment],
+  };

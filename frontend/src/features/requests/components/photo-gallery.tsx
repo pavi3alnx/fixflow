@@ -3,13 +3,13 @@ import { Button } from '../../../components/ui/button';
 import { Card, Spinner } from '../../../components/ui/feedback';
 import { requestsApi } from '../api/requests-api';
 import { useRequestPages } from '../hooks/use-requests';
-import type { Attachment } from '../types';
+import type { EvidencePhoto } from '../types';
 import { dateTime, QueryError } from './request-ui';
-function ProtectedPhoto({
+export function ProtectedPhoto({
   attachment,
   requestId,
 }: {
-  attachment: Attachment;
+  attachment: EvidencePhoto;
   requestId: number;
 }) {
   const [url, setUrl] = useState('');
@@ -120,8 +120,8 @@ export function PhotoGallery({ id }: { id: number }) {
                   : `Repair uploads · Work episode #${episode}`}
               </h3>
               <p className="hint">
-                Uploaded repair photos. The reporter API does not identify which
-                photos were selected as final resolution evidence.
+                Uploaded repair photos. Selected final evidence is identified
+                separately in the resolution history.
               </p>
               <div className="photo-grid">
                 {evidence

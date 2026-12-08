@@ -25,6 +25,8 @@ import {
   reporter,
   request,
   room,
+  reporterWork,
+  resolutionEpisode,
 } from './reporter-fixtures';
 
 let cache: QueryClient;
@@ -57,6 +59,7 @@ beforeEach(() => {
     ),
   );
   vi.spyOn(requestsApi, 'get').mockResolvedValue(request);
+  vi.spyOn(requestsApi, 'reporterWork').mockResolvedValue(reporterWork);
   vi.spyOn(requestsApi, 'catalog').mockImplementation(
     async <T extends Reference>(
       resource: 'buildings' | 'rooms' | 'categories',
@@ -353,6 +356,139 @@ describe('request creation, validation and uploads', () => {
 });
 
 describe('details, editing and communication', () => {
+  it('shows only the safe current technician identity before resolution', async () => {
+    vi.mocked(requestsApi.reporterWork).mockResolvedValue({
+      ...reporterWork,
+      currentAssignment: {
+        assignmentId: 8,
+        technician: resolutionEpisode.technician,
+        assignedAt: request.createdAt,
+      },
+    });
+    renderApp('/reporter/requests/42');
+    expect(await screen.findByText('Alex Technician')).toBeInTheDocument();
+    expect(
+      screen.getByText('No completed resolution has been recorded.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Current resolution')).not.toBeInTheDocument();
+  });
+  it('displays the public resolution summary and only server-selected final evidence through protected bytes', async () => {
+    vi.mocked(requestsApi.get).mockResolvedValue({
+      ...request,
+      status: 'RESOLVED',
+    });
+    vi.mocked(requestsApi.reporterWork).mockResolvedValue({
+      ...reporterWork,
+      currentResolutionAssignmentId: 8,
+      resolutions: page([resolutionEpisode]),
+    });
+    vi.spyOn(requestsApi, 'download').mockResolvedValue(
+      new Blob(['png'], { type: 'image/png' }),
+    );
+    const view = renderApp('/reporter/requests/42');
+    expect(
+      await screen.findByText(resolutionEpisode.summary!),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Current resolution')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('img', { name: attachment.filename }),
+    ).toHaveAttribute('src', 'blob:test-photo');
+    expect(requestsApi.download).toHaveBeenCalledWith(
+      42,
+      attachment.id,
+      expect.any(AbortSignal),
+    );
+    view.unmount();
+    expect(URL.revokeObjectURL).toHaveBeenCalledOnce();
+  });
+  it('keeps old resolution episodes historical after reopening, with no invented legacy summary', async () => {
+    vi.mocked(requestsApi.get).mockResolvedValue({
+      ...request,
+      status: 'REOPENED',
+    });
+    vi.mocked(requestsApi.reporterWork).mockResolvedValue({
+      ...reporterWork,
+      resolutions: page([
+        { ...resolutionEpisode, summary: null, evidence: [] },
+      ]),
+    });
+    renderApp('/reporter/requests/42');
+    expect(
+      await screen.findByText('Historical resolution'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Current resolution')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'A reporter-visible summary was not recorded for this resolution.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'No final evidence attachments were selected for this resolution.',
+      ),
+    ).toBeInTheDocument();
+  });
+  it('loads separate resolution pages without mixing their selected evidence or technician identity', async () => {
+    vi.mocked(requestsApi.reporterWork).mockImplementation(
+      async (_id, current) => ({
+        ...reporterWork,
+        currentResolutionAssignmentId: 9,
+        resolutions: page(
+          [
+            {
+              ...resolutionEpisode,
+              assignmentId: current === 0 ? 8 : 9,
+              technician: {
+                id: current + 2,
+                fullName:
+                  current === 0 ? 'First Technician' : 'Second Technician',
+              },
+              summary:
+                current === 0
+                  ? 'First repair summary'
+                  : 'Second repair summary',
+              evidence: [],
+            },
+          ],
+          current,
+          21,
+        ),
+      }),
+    );
+    renderApp('/reporter/requests/42');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Load more resolutions' }),
+    );
+    const second = await screen.findByRole('region', {
+      name: 'Resolution episode 9',
+    });
+    expect(
+      within(second).getByText('Second repair summary'),
+    ).toBeInTheDocument();
+    expect(
+      within(second).queryByText('First repair summary'),
+    ).not.toBeInTheDocument();
+    expect(within(second).getByText('Current resolution')).toBeInTheDocument();
+    expect(requestsApi.reporterWork).toHaveBeenCalledWith(
+      42,
+      1,
+      expect.any(AbortSignal),
+    );
+  });
+  it('handles resolution read failures without fabricating details and supports retry', async () => {
+    vi.mocked(requestsApi.reporterWork).mockRejectedValueOnce(
+      new ApiError('Resolution service unavailable', 503),
+    );
+    renderApp('/reporter/requests/42');
+    expect(
+      await screen.findByText('Resolution service unavailable'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Alex Technician')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(
+      await screen.findByText('No current technician assignment.'),
+    ).toBeInTheDocument();
+  });
   it('refreshes request details together with history, comments and photo metadata', async () => {
     renderApp('/reporter/requests/42');
     await screen.findByRole('heading', { name: request.title });
@@ -409,9 +545,7 @@ describe('details, editing and communication', () => {
       expect.any(AbortSignal),
     );
     expect(
-      screen.getByText(
-        /Repair notes and technician identity are not available/,
-      ),
+      screen.getByText('No completed resolution has been recorded.'),
     ).toBeInTheDocument();
   });
   it.each([403, 404])(

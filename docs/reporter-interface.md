@@ -1,8 +1,9 @@
 # FF-11 reporter interface
 
 The reporter workspace uses the existing authenticated Axios client, TanStack
-Query, React Hook Form and Zod. No new dependencies, migrations or secrets are
-required. Java/Spring authorization remains authoritative.
+Query, React Hook Form and Zod. No new dependencies or secrets are required.
+V10 adds a nullable public resolution summary; Java/Spring authorization remains
+authoritative.
 
 ## Routes and data sources
 
@@ -115,31 +116,86 @@ Safe backend envelope title/message text is rendered without private previews.
 Read actions invalidate notifications and the sidebar badge. Standard Query
 focus refetching/staleness applies; there is no WebSocket or real-time claim.
 
-## Specific API acceptance gaps
+## Authorized assignment and resolution contract
 
-FF-11 cannot fully display technician assignment identity and resolution notes
-with the merged backend contracts:
+`GET /api/maintenance-requests/{id}/reporter-work?page=0&size=20` is REPORTER-only.
+The controller independently checks request ownership, and the service queries
+by the authenticated reporter ID before reading any assignment/evidence. Missing
+and unowned requests return the same 404. ADMIN/TECHNICIAN cannot use this route;
+their existing assignment APIs and policies remain unchanged. A caller-supplied
+reporter ID cannot change ownership.
 
-- RequestResponse omits technician and resolution fields.
-- GET `/{id}/assignment` permits ADMIN/current TECHNICIAN, excluding REPORTER.
-- Assignment history is ADMIN-only and includes private administrative fields.
-- Attachment assignmentId groups uploads but does not expose which attachment
-  IDs were selected as final resolution evidence or a completion timestamp.
+The response is an explicit allowlist:
 
-The interface explicitly describes unavailable resolution/technician information
-and labels repair uploads without calling them confirmed completion evidence.
-It does not call privileged assignment routes or weaken their authorization.
-This is an acceptance blocker for full resolution/assignment display, rather
-than a claim that FF-11's backend contract is complete.
+```json
+{
+  "currentAssignment": {
+    "assignmentId": 18,
+    "technician": { "id": 42, "fullName": "Example Technician" },
+    "assignedAt": "2026-12-08T09:00:00Z"
+  },
+  "currentResolutionAssignmentId": null,
+  "resolutions": {
+    "content": [],
+    "page": 0,
+    "size": 20,
+    "totalElements": 0,
+    "totalPages": 0
+  }
+}
+```
 
-A minimal follow-up could add an ownership-checked reporter read DTO for safe
-current assignment identity and paginated completed resolution episodes
-(assignmentId, resolvedAt, approved repair notes and selected evidence IDs).
-It must exclude reassignment reasons, internal progress/audit notes, actor
-security data and unrelated reporters. Technician work notes currently append
-into repairNotes, so exposing that field wholesale requires a confidentiality
-review or a separately approved resolution summary. No backend change was made
-in this implementation.
+currentAssignment is null if no active assignment exists. Completed resolution
+items have assignmentId, technician (ID/name only), resolvedAt, nullable summary,
+and evidence metadata (id, filename, mediaType, sizeBytes, createdAt). Only durable
+assignment_evidence selections are returned, never all uploads. The read also
+checks request, uploader, purpose and upload episode consistency before exposing
+evidence; legacy null upload episode IDs remain supported through their durable
+selection links. Protected download authorization is unchanged.
+
+The resolutions envelope uses zero-based pages (size 1 to 100, default 20; page
+0 to 100000), ordered by resolvedAt then assignment ID ascending. A repeatable-read
+transaction provides a consistent per-response view without locking workflow
+writes. Reads do not change request concurrency tokens or publish notifications.
+currentResolutionAssignmentId identifies the latest completed assignment only
+when the request is RESOLVED, CONFIRMED or CLOSED. After reopening it is null;
+old episodes remain historical, including while another technician is assigned.
+Reassigned unfinished episodes are not presented as completed resolutions.
+
+The UI renders returned current identity, resolution timestamps, plain-text public
+summaries and selected evidence separately for each completed episode. Each
+selected photo uses the existing authenticated Blob component and URL cleanup.
+It distinguishes no assignment, no completed resolution, empty evidence, loading,
+read failure, concealed access failure and unavailable legacy summaries.
+
+### Confidentiality and migration compatibility
+
+repair_notes remains the existing private cumulative work log. Neither progress,
+hold/resume notes, private final repairNotes nor administrative reassignment/audit
+reasons are exposed through reporter DTOs. No user emails, credentials, storage
+keys or provider URLs are serialized.
+
+The existing technician resolve body gains an optional explicit `reporterSummary`
+(trimmed, 5 to 10000 characters when supplied). `repairNotes` keeps its private
+meaning and remains required. Example:
+
+```json
+{
+  "expectedUpdatedAt": "2026-12-08T09:00:00.123456Z",
+  "repairNotes": "Private diagnostic and repair details",
+  "reporterSummary": "Replaced the faulty light and verified operation.",
+  "evidenceAttachmentIds": [91]
+}
+```
+
+V10 adds assignments.resolution_summary with nullable, length and completed-episode
+constraints. Only explicitly supplied reporterSummary is stored there, in the same
+resolution transaction. Existing resolve clients that omit it continue to work;
+their private notes are never automatically published. No applied V1 through V9 migration
+is edited. Existing rows and selected evidence links are preserved, with null
+summaries: mixed legacy notes cannot safely be separated and are not parsed or
+backfilled. The UI says that no reporter-visible summary was recorded. Future
+technician UI work should label reporterSummary as shared with the reporter.
 
 ## Verification
 

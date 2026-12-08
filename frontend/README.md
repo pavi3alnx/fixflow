@@ -125,12 +125,12 @@ backend photo limits (defaults 5242880 bytes / 20 files). The backend validates
 actual content, dimensions, file counts and workflow state. No frontend
 Cloudinary, SMTP or database credentials are required.
 
-**API acceptance gap:** reporter-authorized responses do not expose technician
-identity, repair notes or selected resolution evidence IDs. The UI states these
-limits and groups repair uploads by assignment episode without inventing
-completion metadata. It does not call ADMIN-only assignment history. The linked
-document proposes a minimal safe read contract; backend authorization and
-migrations are unchanged.
+Reporter details now use the ownership-checked `reporter-work` endpoint for safe
+technician identity, public resolution summaries and selected final evidence per
+completed episode. Existing private work notes stay private. V10 adds a separate
+nullable summary populated only by the technician's explicit `reporterSummary`;
+legacy or omitted summaries are shown as unavailable, without guessing. See the
+linked contract for pagination, historical episodes and migration compatibility.
 
 ### FF-11 verification performed
 
@@ -151,10 +151,11 @@ migrations are unchanged.
   uploads, exact decision timestamps and 401 session expiry. UI tests cover
   partial upload failure/retry, filters/pagination, stale writes, terminal
   conversations, ownership-safe errors and reporter-only routing.
-- Live Spring Boot/SMTP/Cloudinary integration was not executed. Backend code,
-  CI workflows, dependencies, migrations and the developer's database are
-  unchanged. Technician identity, repair notes and confirmed resolution-evidence
-  metadata remain blocked by the reporter read contract described above.
+- Live browser-to-backend/SMTP/Cloudinary integration was not executed. The
+  resolution API is covered by disposable PostgreSQL/Testcontainers backend
+  tests and frontend API/UI tests. CI workflows and dependencies are unchanged;
+  the developer's database was not modified. Legacy mixed work logs remain
+  private and are not reconstructed as public summaries.
 
 ## Design references
 

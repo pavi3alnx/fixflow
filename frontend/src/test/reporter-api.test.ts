@@ -21,6 +21,17 @@ function intercept(
   };
 }
 describe('reporter API contracts', () => {
+  it('uses the reporter work contract with pagination, cancellation and bearer authorization', async () => {
+    session.setToken('only-in-memory');
+    const signal = new AbortController().signal;
+    intercept((config) => {
+      expect(config.url).toBe('/api/maintenance-requests/42/reporter-work');
+      expect(config.params).toEqual({ page: 1, size: 20 });
+      expect(config.signal).toBe(signal);
+      expect(config.headers.Authorization).toBe('Bearer only-in-memory');
+    });
+    await requestsApi.reporterWork(42, 1, signal);
+  });
   it('uses bearer authorization and Blob response type for protected downloads', async () => {
     session.setToken('only-in-memory');
     const signal = new AbortController().signal;

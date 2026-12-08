@@ -86,3 +86,22 @@ export interface Attachment {
   sizeBytes: number;
   createdAt: string;
 }
+export type EvidencePhoto = Pick<
+  Attachment,
+  'id' | 'filename' | 'mediaType' | 'sizeBytes' | 'createdAt'
+>;
+export interface ReporterWork {
+  currentAssignment: {
+    assignmentId: number;
+    technician: { id: number; fullName: string };
+    assignedAt: string;
+  } | null;
+  currentResolutionAssignmentId: number | null;
+  resolutions: Page<{
+    assignmentId: number;
+    technician: { id: number; fullName: string };
+    resolvedAt: string;
+    summary: string | null;
+    evidence: EvidencePhoto[];
+  }>;
+}

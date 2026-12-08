@@ -9,6 +9,7 @@ import type {
   RequestFilters,
   RequestInput,
   Room,
+  ReporterWork,
 } from '../types';
 const root = '/api/maintenance-requests';
 export const requestsApi = {
@@ -16,6 +17,13 @@ export const requestsApi = {
     (await api.get<Page<MaintenanceRequest>>(root, { params, signal })).data,
   get: async (id: number, signal?: AbortSignal) =>
     (await api.get<MaintenanceRequest>(`${root}/${id}`, { signal })).data,
+  reporterWork: async (id: number, page: number, signal?: AbortSignal) =>
+    (
+      await api.get<ReporterWork>(`${root}/${id}/reporter-work`, {
+        params: { page, size: 20 },
+        signal,
+      })
+    ).data,
   create: async (body: RequestInput) =>
     (await api.post<MaintenanceRequest>(root, body)).data,
   update: async (id: number, body: RequestInput) =>

@@ -17,6 +17,7 @@ import { StatusTimeline } from '../../requests/components/status-timeline';
 import { CommentsPanel } from '../../requests/components/comments-panel';
 import { PhotoGallery } from '../../requests/components/photo-gallery';
 import { ResolutionActions } from '../../requests/components/resolution-actions';
+import { ReporterWorkPanel } from '../../requests/components/reporter-work-panel';
 export function RequestDetailsPage() {
   const { id } = useParams();
   const numericId = Number(id);
@@ -81,18 +82,7 @@ export function RequestDetailsPage() {
             <p className="plain-text">{request.description}</p>
           </Card>
           <PhotoGallery key={request.id} id={request.id} />
-          <Card className="detail-panel">
-            <h2>Resolution &amp; technician information</h2>
-            <p>
-              Repair notes and technician identity are not available in the
-              reporter response. The timeline and uploaded photos above show the
-              information currently shared with you.
-            </p>
-            <p className="hint">
-              A work episode number groups uploads; it does not confirm that a
-              photo was selected as resolution evidence.
-            </p>
-          </Card>
+          <ReporterWorkPanel key={request.id} id={request.id} />
         </div>
         <CommentsPanel
           key={request.id}
