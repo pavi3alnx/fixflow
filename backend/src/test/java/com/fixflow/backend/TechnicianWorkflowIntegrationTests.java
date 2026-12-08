@@ -380,4 +380,88 @@ class TechnicianWorkflowIntegrationTests {
         boolean enabled=users.findById(tech.getId()).orElseThrow().isEnabled();
         int active=jdbc.queryForObject("select count(*) from assignments where request_id=? and ended_at is null",Integer.class,id);assertEquals(enabled?1:0,active);
     }
+
+    @Autowired TechnicianHistoryService technicianHistory;
+    @Autowired UserDirectoryService directory;
+
+    @Test void technicianHistoryIsActorScopedAndDoesNotRestoreFormerRequestAccess() throws Exception {
+        started();
+        long first=activeAssignment();
+        patchJson(techPath()+"/progress",action("Private first episode diagnosis"),t).andExpect(status().isOk());
+        assign(otherTech.getId(),true,stamp()).andExpect(status().isOk());
+        read("/api/technician/work-history",t).andExpect(status().isOk())
+            .andExpect(jsonPath("totalElements").value(1))
+            .andExpect(jsonPath("content[0].assignmentId").value(first))
+            .andExpect(jsonPath("content[0].repairNotes").value(org.hamcrest.Matchers.containsString("Private first episode diagnosis")))
+            .andExpect(jsonPath("content[0].requestAccessible").value(false))
+            .andExpect(jsonPath("content[0].reassignmentReason").doesNotExist())
+            .andExpect(jsonPath("content[0].technicianId").doesNotExist());
+        read(publicPath(),t).andExpect(status().isNotFound());
+        read("/api/technician/work-history",otherT).andExpect(jsonPath("totalElements").value(0));
+        for(String token:List.of(a,r)) read("/api/technician/work-history",token).andExpect(status().isForbidden());
+        mvc.perform(get("/api/technician/work-history")).andExpect(status().isUnauthorized());
+        read("/api/technician/work-history?size=101",t).andExpect(status().isBadRequest());
+        read("/api/technician/work-history?page=-1",t).andExpect(status().isBadRequest());
+    }
+
+    @Test void historyKeepsResolvedEpisodesSeparateAndPendingAcceptanceIsExact() throws Exception {
+        assigned();
+        read("/api/technician/workload",t).andExpect(jsonPath("pendingAcceptance").value(1));
+        patchJson(techPath()+"/accept",action(null),t).andExpect(status().isOk());
+        read("/api/technician/workload",t).andExpect(jsonPath("pendingAcceptance").value(0)).andExpect(jsonPath("totalActive").value(1));
+        patchJson(techPath()+"/start",action(null),t).andExpect(status().isOk());
+        long first=activeAssignment();
+        patchJson(techPath()+"/resolve",Map.of("expectedUpdatedAt",stamp(),"repairNotes","Private repair diagnostic","reporterSummary","The fitting has been repaired.","evidenceAttachmentIds",List.of()),t).andExpect(status().isOk());
+        patchJson(adminPath()+"/status",Map.of("status","REOPENED","reason","Further work required","expectedUpdatedAt",stamp()),a).andExpect(status().isOk());
+        patchJson(adminPath()+"/status",Map.of("status","VERIFIED","expectedUpdatedAt",stamp()),a).andExpect(status().isOk());
+        assign(tech.getId(),false,stamp()).andExpect(status().isCreated());
+        read("/api/technician/work-history",t).andExpect(jsonPath("totalElements").value(1))
+            .andExpect(jsonPath("content[0].assignmentId").value(first))
+            .andExpect(jsonPath("content[0].reporterSummary").value("The fitting has been repaired."))
+            .andExpect(jsonPath("content[0].repairNotes").value(org.hamcrest.Matchers.containsString("Private repair diagnostic")))
+            .andExpect(jsonPath("content[0].requestAccessible").value(true));
+        read("/api/technician/workload",t).andExpect(jsonPath("pendingAcceptance").value(1));
+    }
+
+    @Test void userDirectoryIsAdminOnlyAndNeverSerializesCredentials() throws Exception {
+        for(String token:List.of(r,t)) {
+            read("/api/admin/users",token).andExpect(status().isForbidden());
+            read("/api/admin/users/"+reporter.getId(),token).andExpect(status().isForbidden());
+        }
+        var response=body(read("/api/admin/users?role=REPORTER&search="+reporter.getEmail(),a).andExpect(status().isOk()));
+        assertEquals(1,response.get("totalElements").asInt());
+        var profile=response.get("content").get(0);
+        assertEquals("REPORTER",profile.get("role").asText());
+        assertEquals(Set.of("id","fullName","email","studentStaffId","department","role","enabled","emailVerified","administrativelyDisabled","updatedAt"),profile.properties().stream().map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet()));
+        read("/api/admin/users?role=SUPERUSER",a).andExpect(status().isBadRequest());
+        read("/api/admin/users?size=101",a).andExpect(status().isBadRequest());
+        read("/api/admin/users/9223372036854775807",a).andExpect(status().isNotFound());
+    }
+
+    @Test void reporterDirectoryUpdatesAreConcurrentSafeRoleLimitedAndRevokeSessions() throws Exception {
+        String path="/api/admin/users/"+reporter.getId();
+        String expected=body(read(path,a)).get("updatedAt").asText();
+        var input=new HashMap<String,Object>(Map.of("fullName","Updated Reporter","department","Campus","enabled",false,"administrativelyDisabled",true,"expectedUpdatedAt",expected));
+        input.put("role","ADMIN");input.put("email","attacker@example.invalid");input.put("passwordHash","unsafe");
+        mvc.perform(put(path).header("Authorization","Bearer "+t).contentType("application/json").content(json.writeValueAsString(input))).andExpect(status().isForbidden());
+        mvc.perform(put(path).header("Authorization","Bearer "+a).contentType("application/json").content(json.writeValueAsString(input))).andExpect(status().isOk());
+        var actual=users.findById(reporter.getId()).orElseThrow();
+        assertEquals("REPORTER",actual.getRole().getName());assertEquals(reporter.getEmail(),actual.getEmail());assertEquals(reporter.getPasswordHash(),actual.getPasswordHash());
+        assertEquals(reporter.getTokenVersion()+1,actual.getTokenVersion());
+        read("/api/auth/me",r).andExpect(status().isUnauthorized());
+        mvc.perform(put(path).header("Authorization","Bearer "+a).contentType("application/json").content(json.writeValueAsString(input))).andExpect(status().isConflict());
+        for(User protectedUser:List.of(admin,tech)) {
+            input.put("expectedUpdatedAt",body(read("/api/admin/users/"+protectedUser.getId(),a)).get("updatedAt").asText());
+            mvc.perform(put("/api/admin/users/"+protectedUser.getId()).header("Authorization","Bearer "+a).contentType("application/json").content(json.writeValueAsString(input))).andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test void newReadServicesEnforceRolesWithoutControllers() {
+        var context=org.springframework.security.core.context.SecurityContextHolder.getContext();
+        try {
+            context.setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(reporter.getId().toString(),null,List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_REPORTER"))));
+            assertThrows(org.springframework.security.access.AccessDeniedException.class,()->technicianHistory.list(0,10));
+            assertThrows(org.springframework.security.access.AccessDeniedException.class,()->directory.get(reporter.getId()));
+        } finally {org.springframework.security.core.context.SecurityContextHolder.clearContext();}
+    }
 }

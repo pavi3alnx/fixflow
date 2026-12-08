@@ -13,6 +13,8 @@ import { registrationSchema } from '../features/auth/schemas/auth-schemas';
 import { config } from '../lib/config';
 import { AxiosError } from 'axios';
 import { requestsApi } from '../features/requests/api/requests-api';
+import { technicianApi } from '../features/technician/api/technician-api';
+import { adminApi } from '../features/admin/api/admin-api';
 import { notificationsApi } from '../features/notifications/api/notifications-api';
 
 const account: AuthUser = {
@@ -68,6 +70,12 @@ beforeEach(() => {
     totalPages: 0,
   };
   vi.spyOn(requestsApi, 'list').mockResolvedValue(empty);
+  vi.spyOn(technicianApi, 'workload').mockResolvedValue({
+    totalActive: 0,
+    pendingAcceptance: 0,
+    breakdown: [],
+  });
+  vi.spyOn(adminApi, 'accounts').mockResolvedValue(empty);
   vi.spyOn(notificationsApi, 'list').mockResolvedValue(empty);
   vi.spyOn(notificationsApi, 'count').mockResolvedValue({ unreadCount: 0 });
 });

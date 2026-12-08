@@ -63,10 +63,11 @@ export const requestsApi = {
     file: File,
     progress: (percent: number) => void,
     signal?: AbortSignal,
+    purpose: 'ISSUE_PHOTO' | 'REPAIR_EVIDENCE' = 'ISSUE_PHOTO',
   ) => {
     const body = new FormData();
     body.append('file', file);
-    body.append('purpose', 'ISSUE_PHOTO');
+    body.append('purpose', purpose);
     return (
       await api.post<Attachment>(`${root}/${id}/attachments`, body, {
         headers: { 'Content-Type': undefined },

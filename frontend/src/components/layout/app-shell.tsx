@@ -8,14 +8,7 @@ import {
 import { useState } from 'react';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import * as Dialog from '@radix-ui/react-dialog';
-import {
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  UserRound,
-  X,
-} from 'lucide-react';
+import { ChevronDown, LogOut, Menu, UserRound, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/hooks/auth-context';
 import { roleHomes, roleNames } from '../../routes/paths';
 import { Logo } from '../shared/logo';
@@ -26,6 +19,29 @@ import requestsIcon from '../../assets/reporter/requests.svg';
 import notificationsIcon from '../../assets/reporter/notifications.svg';
 import { useUnreadCount } from '../../features/notifications/hooks/use-notifications';
 
+const operationIcons = import.meta.glob<string>(
+  '../../assets/operations/*.svg',
+  { eager: true, query: '?url', import: 'default' },
+);
+function OperationIcon({
+  role,
+  name,
+}: {
+  role: 'ADMIN' | 'TECHNICIAN';
+  name: string;
+}) {
+  const prefix = role === 'ADMIN' ? 'admin' : 'tech';
+  const icon = name === 'users' ? 'technicians' : name;
+  const size = role === 'ADMIN' ? 18 : 20;
+  return (
+    <img
+      src={operationIcons[`../../assets/operations/${prefix}-${icon}.svg`]}
+      alt=""
+      width={size}
+      height={size}
+    />
+  );
+}
 function UnreadBadge() {
   const count = useUnreadCount();
   return count.data?.unreadCount ? (
@@ -54,7 +70,10 @@ function Navigation({ close }: { close?: () => void }) {
           {user.role === 'REPORTER' ? (
             <img src={overviewIcon} alt="" width={20} height={20} />
           ) : (
-            <LayoutDashboard size={18} />
+            <OperationIcon
+              role={user.role as 'ADMIN' | 'TECHNICIAN'}
+              name="overview"
+            />
           )}
           {user.role === 'TECHNICIAN'
             ? 'Field overview'
@@ -83,8 +102,44 @@ function Navigation({ close }: { close?: () => void }) {
             </NavLink>
           </>
         )}
+        {user.role !== 'REPORTER' &&
+          (user.role === 'TECHNICIAN'
+            ? [
+                ['assigned', 'Assigned tasks'],
+                ['active', 'Active work'],
+                ['history', 'Work history'],
+                ['notifications', 'Notifications'],
+              ]
+            : [
+                ['requests', 'All requests'],
+                ['verification', 'Verification queue'],
+                ['assignments', 'Assignment queue'],
+                ['technicians', 'Technicians'],
+                ['users', 'Users'],
+                ['locations', 'Locations'],
+                ['categories', 'Categories'],
+                ['notifications', 'Notifications'],
+              ]
+          ).map(([path, label]) => (
+            <NavLink
+              key={path}
+              to={`${roleHomes[user.role]}/${path}`}
+              onClick={close}
+            >
+              <OperationIcon
+                role={user.role as 'ADMIN' | 'TECHNICIAN'}
+                name={path}
+              />
+              {label}
+              {path === 'notifications' && <UnreadBadge />}
+            </NavLink>
+          ))}
         <NavLink to="/profile" onClick={close}>
-          <UserRound size={18} />
+          {user.role === 'REPORTER' ? (
+            <UserRound size={18} />
+          ) : (
+            <OperationIcon role={user.role} name="profile" />
+          )}
           My profile
         </NavLink>
       </nav>
@@ -169,7 +224,9 @@ export function AppShell() {
                   : location.pathname.endsWith('/edit')
                     ? 'Edit Request'
                     : location.pathname.includes('/requests')
-                      ? 'My Requests'
+                      ? user.role === 'REPORTER'
+                        ? 'My Requests'
+                        : 'Maintenance requests'
                       : location.pathname.endsWith('/notifications')
                         ? 'Notifications'
                         : 'Overview'}

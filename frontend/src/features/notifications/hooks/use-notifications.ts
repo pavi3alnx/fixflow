@@ -6,6 +6,6 @@ export function useUnreadCount() {
   return useQuery({
     queryKey: ['notifications', 'unread-count'],
     queryFn: ({ signal }) => notificationsApi.count(signal),
-    enabled: user?.role === 'REPORTER',
+    enabled: !!user,
   });
 }

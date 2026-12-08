@@ -200,3 +200,7 @@ and verify transaction rollback. `ApiFoundationTests` exercises DTO validation,
 public DTO responses, malformed input, and sanitized 400/404/409 errors through
 MockMvc. Its POST controller exists only in test sources. Run from `backend`:
 `.\mvnw.cmd -B clean verify` with Docker available. V1-V7 remain unchanged.
+
+## FF-12 operations frontend
+
+The React application now provides guarded technician and administrator modules alongside the reporter interface. Shared request rendering and authenticated attachment downloads are reused. The backend adds only an actor-scoped ended-assignment read endpoint, an ADMIN safe user directory with reporter-only updates, and a pending-acceptance workload count; no schema migration is required. See [Operations interface](operations-interface.md) for contracts, security boundaries, routes, tests and live-integration limits.

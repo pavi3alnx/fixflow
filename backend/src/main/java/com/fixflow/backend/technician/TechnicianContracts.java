@@ -30,6 +30,6 @@ public final class TechnicianContracts {
             return PageRequest.of(page,size,parts[0].equals("id") ? order : order.and(Sort.by("id")));
         }
     }
-    public record Workload(long totalActive, List<Bucket> breakdown) { }
+    public record Workload(long totalActive, List<Bucket> breakdown, long pendingAcceptance) { }
     public record Bucket(String status, String priority, long count) { }
 }

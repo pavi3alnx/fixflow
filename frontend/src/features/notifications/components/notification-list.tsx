@@ -8,7 +8,10 @@ import {
   readable,
 } from '../../requests/components/request-ui';
 import { notificationsApi, type Notification } from '../api/notifications-api';
+import { useAuth } from '../../auth/hooks/auth-context';
+import { roleHomes } from '../../../routes/paths';
 export function NotificationList({ items }: { items: Notification[] }) {
+  const { user } = useAuth();
   const cache = useQueryClient();
   const read = useMutation({
     mutationFn: (id: number) => notificationsApi.read(id),
@@ -39,7 +42,7 @@ export function NotificationList({ items }: { items: Notification[] }) {
               {item.requestAccessible && item.requestId !== null && (
                 <Link
                   className="notification-request"
-                  to={`/reporter/requests/${item.requestId}`}
+                  to={`${user ? roleHomes[user.role] : '/reporter'}/requests/${item.requestId}`}
                 >
                   View request #{item.requestId}
                 </Link>
