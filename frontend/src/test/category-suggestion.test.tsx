@@ -73,6 +73,30 @@ afterEach(() => {
   session.setToken(null);
   vi.restoreAllMocks();
 });
+it('aborts the latest inference when unmounted and ignores its late response', async () => {
+  let finish!: (value: Suggestion) => void;
+  vi.mocked(categorySuggestionApi.suggest).mockReturnValue(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
+  const apply = vi.fn();
+  const { unmount } = render(
+    <CategorySuggestion
+      description="Water is leaking from a sink pipe"
+      categoryId={20}
+      onApply={apply}
+    />,
+  );
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Suggest category' }));
+  const signal = vi.mocked(categorySuggestionApi.suggest).mock.calls[0][1];
+  expect(signal?.aborted).toBe(false);
+  unmount();
+  expect(signal?.aborted).toBe(true);
+  await act(async () => finish(available));
+  expect(apply).not.toHaveBeenCalled();
+});
 it('requests explicitly and never overwrites manual selection on arrival', async () => {
   const user = view();
   expect(categorySuggestionApi.suggest).not.toHaveBeenCalled();

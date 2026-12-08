@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/ui/button';
 import { session } from '../../../services/api-client';
 import {
@@ -24,19 +24,19 @@ export function CategorySuggestion({
   const controller = useRef<AbortController | undefined>(undefined);
   const current = useRef(description);
   current.current = description;
-  useEffect(() => {
+  const cancelPending = useCallback(() => {
     generation.current++;
     controller.current?.abort();
+  }, []);
+  useEffect(() => {
+    cancelPending();
     setResult(undefined);
     setApplied(false);
     setManual(false);
     setFailed(false);
     setPending(false);
-    return () => {
-      generation.current++;
-      controller.current?.abort();
-    };
-  }, [description]);
+    return cancelPending;
+  }, [description, cancelPending]);
   const eligible =
     description.trim().length >= 10 && description.length <= 10000;
   const visible = result?.text === description ? result.value : undefined;
