@@ -32,3 +32,8 @@ __pycache__/
 
 # Optional local photo storage (configure outside the repository in production).
 .fixflow-photos/
+
+# FF-15 disposable runtime and private browser artifacts
+.ff15-runtime/
+frontend/playwright-report/
+frontend/test-results/

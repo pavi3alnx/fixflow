@@ -268,6 +268,8 @@ select.input {
 }
 .photo-selection {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   margin-top: 20px;
 }
@@ -283,6 +285,8 @@ select.input {
 }
 .upload-drop input {
   display: block;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   margin: 12px auto 0;
   font-size: 12px;
@@ -604,4 +608,10 @@ select.input {
 }
 .category-suggestion p {
   margin-block: 10px;
+}
+
+.task-work input[type='file'] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }

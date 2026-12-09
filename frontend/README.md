@@ -60,7 +60,7 @@ developer's database. See [backend auth contract](../docs/authentication.md).
 | `/reporter/requests/:id`      | Request details, history, photos and shared comments              |
 | `/reporter/requests/:id/edit` | Owning reporter OPEN-only editing                                 |
 | `/reporter/notifications`     | Recipient notification center                                     |
-| `/technician`, `/admin`       | Role-guarded minimal landing pages                                |
+| `/technician`, `/admin`       | Role-specific operations dashboards and workflows                 |
 | `/profile`                    | Read-only current-user details and session information            |
 | `/unauthorized`               | Authenticated cross-role denial                                   |
 | Other paths                   | Not found                                                         |
@@ -266,3 +266,14 @@ for role/ownership boundaries, reopened episodes, duration formulas, database
 fixtures, responsive review and limitations. Run the frontend CI commands listed
 above to reproduce checks. Backend, Frontend and ML CI remain independent;
 deployment/CD remains planned for FF-15.
+
+## FF-15 real browser integration
+
+`npm run e2e` invokes the guarded Python launcher and runs Playwright Chromium
+against real Spring/PostgreSQL/SMTP/FastAPI services. Package the backend jar and
+install the pinned ML virtual environment first; see the [root README](../README.md).
+No API interceptors fabricate responses. `npm run e2e:debug` runs headed Chromium;
+`npm run demo` keeps the isolated services running for manual review. Unit tests
+remain restricted to `src/test/`; browser tests live under `e2e/` and have a separate
+TypeScript configuration. Runtime credentials, raw reports and traces stay ignored.
+See the [verification matrix](../docs/verification.md) for actual results/limits.
