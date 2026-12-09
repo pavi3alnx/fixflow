@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../features/auth/components/auth-provider';
 import { authApi } from '../features/auth/api/auth-api';
 import { session, ApiError } from '../services/api-client';
+import { OperationsDetails } from '../features/requests/components/operations-details';
 import { TaskActions } from '../features/technician/components/task-actions';
 import { technicianApi } from '../features/technician/api/technician-api';
 import { adminApi } from '../features/admin/api/admin-api';
@@ -53,6 +54,7 @@ function view(element: React.ReactNode, path = '/') {
           <Routes>
             <Route path="*" element={element} />
             <Route path="/admin/users/:id" element={element} />
+            <Route path="/admin/requests/:id" element={element} />
           </Routes>
         </AuthProvider>
       </QueryClientProvider>
@@ -419,3 +421,34 @@ it.each([
     );
   },
 );
+
+it('clears a cached current assignment after 404 so a reverified request can be assigned again', async () => {
+  vi.mocked(authApi.me).mockResolvedValue({ ...reporter, role: 'ADMIN' });
+  vi.spyOn(requestsApi, 'get').mockResolvedValue({
+    ...request,
+    status: 'ASSIGNED',
+  });
+  vi.spyOn(technicianApi, 'assignment').mockResolvedValue(assignment);
+  vi.spyOn(requestsApi, 'history').mockResolvedValue(page([]));
+  vi.spyOn(requestsApi, 'comments').mockResolvedValue(page([]));
+  vi.spyOn(adminApi, 'audit').mockResolvedValue(page([]));
+  vi.spyOn(adminApi, 'assignments').mockResolvedValue(page([]));
+  vi.mocked(adminApi.accounts).mockResolvedValue(
+    page([{ ...profile, id: 2, role: 'TECHNICIAN' }]),
+  );
+  const user = view(<OperationsDetails role="admin" />, '/admin/requests/42');
+  await screen.findByText(/Episode #8/);
+  vi.mocked(requestsApi.get).mockResolvedValue({
+    ...request,
+    status: 'VERIFIED',
+  });
+  vi.mocked(technicianApi.assignment).mockRejectedValue(
+    new ApiError('No current assignment', 404),
+  );
+  await user.click(screen.getByRole('button', { name: 'Refresh details' }));
+  expect(await screen.findByText('No current assignment.')).toBeInTheDocument();
+  expect(screen.queryByText(/Episode #8/)).not.toBeInTheDocument();
+  expect(
+    await screen.findByRole('button', { name: 'Assign Technician' }),
+  ).toBeEnabled();
+});

@@ -1,14 +1,14 @@
 # FixFlow architecture and local setup
 
-## Current foundation (FF-01 through FF-09)
+## Current system (FF-01 through FF-15)
 
 The backend is a Spring Boot 4.1.1 modular monolith rooted at
 `com.fixflow.backend`. It contains the application entry point, a Spring context
 test, and focused database migration tests. Maven dependencies provide Spring
 MVC, validation, Spring Data JPA, the PostgreSQL driver, Lombok, Flyway, and test
-support. FF-02 adds seven versioned SQL migrations for the 12 domain tables;
+support. Flyway now has ten versioned SQL migrations for 13 domain tables;
 see [the ER diagram](er-diagram.md) and [migration procedure](database-migrations.md).
-FF-03 maps all 12 domain tables and supplies Spring Data repositories in
+FF-03 originally mapped the 12 foundation domain tables and supplies Spring Data repositories in
 `identity`, `location`, `category`, `request`, `assignment`, `comment`,
 `attachment`, and `notification`. `common.api` owns sanitized ProblemDetail
 errors. The representative `GET /api/categories/{id}` follows controller to
@@ -30,12 +30,13 @@ notifications](communication-photos-notifications.md); V9 adds nullable episode/
 event references and notification deduplication. Existing databases require reviewed explicit
 adoption before startup; implementation does not migrate the local database.
 
-The intended system flow is **React → Spring Boot API → PostgreSQL**. React
-will present the UI; the API will own validation, authorization, business rules,
-and persistence. A future FastAPI ML service may provide classification or
-recommendations. ML is optional for request submission: submitting a request
-must remain possible when ML is unavailable. These components and integration
-rules are planned, not implemented here.
+The implemented system flow is **React -> Spring Boot API -> PostgreSQL**.
+React provides three role-specific workspaces; Spring owns validation,
+authorization, transactional workflows and persistence. Private FastAPI
+inference provides advisory category suggestions. Manual submission remains
+available when inference fails. SMTP delivers actual email OTP challenges;
+private local storage or Cloudinary stores authorized photos. FF-14 adds
+role-scoped snapshot analytics; FF-15 adds isolated browser verification.
 
 ## Package and layer conventions
 
@@ -45,33 +46,33 @@ together; introduce layer subpackages within a feature as its size warrants. Kee
 shared configuration and infrastructure outside feature packages; avoid a
 single application-wide folder for every controller or service.
 
-| Layer | Responsibility |
-| --- | --- |
-| Controller | Map HTTP requests and responses, validate DTOs, delegate use cases. |
-| Service | Enforce business rules and authorization, coordinate use cases and transaction boundaries. |
-| Repository | Encapsulate persistence queries and access through Spring Data JPA. |
-| Entity | Represent persistent domain state and database mappings. |
-| DTO | Define explicit input/output contracts without exposing persistence entities. |
+| Layer      | Responsibility                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Controller | Map HTTP requests and responses, validate DTOs, delegate use cases.                        |
+| Service    | Enforce business rules and authorization, coordinate use cases and transaction boundaries. |
+| Repository | Encapsulate persistence queries and access through Spring Data JPA.                        |
+| Entity     | Represent persistent domain state and database mappings.                                   |
+| DTO        | Define explicit input/output contracts without exposing persistence entities.              |
 
 A request travels from controller through service to repository
 and PostgreSQL, with response DTOs returned to the client. Controllers should
 not query repositories directly. Services own transactions and map entities to DTOs before returning to controllers.
 Open-in-view is disabled; HTTP responses never expose entities or secret hashes.
 
-## Roles (planned)
+## Implemented roles
 
-| Role | Intended responsibilities |
-| --- | --- |
-| REPORTER | Submit requests, view permitted requests, supply details, confirm resolution, and request reopening. |
-| TECHNICIAN | Work assigned requests, record progress and work notes, and propose resolution. |
-| ADMIN | Verify or reject submissions, assign technicians, manage users and operational oversight. |
+| Role       | Responsibilities                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| REPORTER   | Submit requests, view permitted requests, supply details, confirm resolution, and request reopening. |
+| TECHNICIAN | Work assigned requests, record progress and work notes, and propose resolution.                      |
+| ADMIN      | Verify or reject submissions, assign technicians, manage users and operational oversight.            |
 
 FF-04 enforces authenticated role access. FF-06 applies its shared ownership
 policy to request details, lists and history: REPORTER owns, ADMIN reviews,
 and TECHNICIAN reads current assignments. FF-07 adds ADMIN-only review/priority/status
 services with row locking, timestamp preconditions and transactional history.
 
-## Request lifecycle (planned)
+## Implemented request lifecycle
 
 The primary path is:
 
@@ -208,3 +209,27 @@ The React application now provides guarded technician and administrator modules 
 ## FF-13 advisory category inference
 
 The optional ml-service uses a trusted local TF-IDF/Logistic Regression pipeline behind authenticated internal FastAPI. REPORTER-only Spring suggestions validate model output and map stable codes to active catalog IDs. React requires explicit application; existing request creation remains independent. There is no database schema change. See [ML category suggestion](ml-category-suggestion.md) for configuration, synthetic evaluation results and limitations, failure behavior, privacy and verification.
+
+## FF-15 isolated delivery and E2E architecture
+
+`python scripts/demo.py serve` launches a unique disposable stack; `npm run e2e`
+from frontend runs it with real Playwright browser tests and automatic owned-resource
+cleanup. PostgreSQL and Mailpit use generated loopback ports and unique container
+ownership labels. Spring, Vite and FastAPI are directly owned child processes.
+No developer port 5432/8081 resources are adopted. All clients receive explicit
+origins; CORS allows only the generated browser origin.
+
+The `ff15-demo` profile is explicitly opt-in and disabled during normal operation.
+A static bean-factory postprocessor validates the datasource target and its shared
+PostgreSQL database comment marker before Flyway/datasource singleton creation.
+An empty verified disposable database gets a pending administrator through the
+existing registration/password-hashing machinery, then normal SMTP OTP verification.
+There is no public bootstrap route or hardcoded password.
+
+Playwright uses separate real browser contexts for roles, actual HTTP/SMTP/ML,
+private temporary local photos and supported administrator catalog/account APIs.
+Vitest remains a separate component suite. Existing Backend/Frontend/ML CI are
+preserved; Browser E2E adds a fourth always-reporting main/PR workflow. Only a
+credential-free status summary is published, never raw OTP/authentication traces.
+See [verification evidence](verification.md), [setup/demo](demo-guide.md) and
+[API index](api-reference.md). The local demo is not a production deployment.

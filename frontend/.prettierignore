@@ -3,3 +3,6 @@ dist
 coverage
 package-lock.json
 src/assets/*.svg
+
+test-results
+playwright-report

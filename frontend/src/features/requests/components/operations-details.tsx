@@ -43,6 +43,8 @@ export function OperationsDetails({ role }: { role: 'admin' | 'technician' }) {
     assignment.error.status === 404;
   if (assignment.isError && (role === 'technician' || !missing))
     return <QueryError error={assignment.error} retry={() => void refresh()} />;
+  // A failed refetch retains old query data; 404 ends current assignment visibility.
+  const currentAssignment = missing ? undefined : assignment.data;
   const r = request.data;
   return (
     <>
@@ -83,23 +85,23 @@ export function OperationsDetails({ role }: { role: 'admin' | 'technician' }) {
           </Card>
           <Card className="detail-panel">
             <h2>Current assignment</h2>
-            {assignment.data ? (
+            {currentAssignment ? (
               <>
                 <p>
-                  Episode #{assignment.data.id} · Technician #
-                  {assignment.data.technicianId}
+                  Episode #{currentAssignment.id} · Technician #
+                  {currentAssignment.technicianId}
                 </p>
-                <p>Assigned {dateTime(assignment.data.assignedAt)}</p>
+                <p>Assigned {dateTime(currentAssignment.assignedAt)}</p>
                 <p>
                   Accepted:{' '}
-                  {assignment.data.acceptedAt
-                    ? dateTime(assignment.data.acceptedAt)
+                  {currentAssignment.acceptedAt
+                    ? dateTime(currentAssignment.acceptedAt)
                     : 'Awaiting acceptance'}
                 </p>
                 <p>
                   Started:{' '}
-                  {assignment.data.startedAt
-                    ? dateTime(assignment.data.startedAt)
+                  {currentAssignment.startedAt
+                    ? dateTime(currentAssignment.startedAt)
                     : 'Not started'}
                 </p>
               </>
@@ -107,17 +109,17 @@ export function OperationsDetails({ role }: { role: 'admin' | 'technician' }) {
               <p>No current assignment.</p>
             )}
           </Card>
-          {role === 'technician' && assignment.data ? (
+          {role === 'technician' && currentAssignment ? (
             <TaskActions
-              key={assignment.data.id}
+              key={currentAssignment.id}
               request={r}
-              assignment={assignment.data}
+              assignment={currentAssignment}
             />
           ) : (
             <AdminRequestActions
               key={r.id}
               request={r}
-              assignment={assignment.data}
+              assignment={currentAssignment}
             />
           )}
           <PhotoGallery key={r.id} id={r.id} />

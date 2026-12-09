@@ -11,17 +11,24 @@ automatic baselining, does not create schemas, and does not run out of order.
 Hibernate DDL is disabled and Spring SQL initialization is disabled. Keep these
 protections enabled. Never use ddl-auto=update or enable baseline-on-migrate to
 work around a failed startup. A pre-existing schema without history should fail
-rather than silently be adopted. Empty schemas run V1-V7 normally.
+rather than silently be adopted. Empty schemas run V1-V10 normally.
 
-| Version | Purpose |
-| --- | --- |
-| V1 | Existing roles/users definitions, without seeds |
-| V2 | Validate and seed fixed role mappings safely |
-| V3 | Buildings, rooms, categories |
-| V4 | ELECTRICAL, PLUMBING, HVAC, FURNITURE, NETWORK, CLEANING, OTHER |
-| V5 | Requests, assignments, status history |
-| V6 | Comments, attachment metadata, notifications |
-| V7 | Email verification challenges |
+| Version | Purpose                                                         |
+| ------- | --------------------------------------------------------------- |
+| V1      | Existing roles/users definitions, without seeds                 |
+| V2      | Validate and seed fixed role mappings safely                    |
+| V3      | Buildings, rooms, categories                                    |
+| V4      | ELECTRICAL, PLUMBING, HVAC, FURNITURE, NETWORK, CLEANING, OTHER |
+| V5      | Requests, assignments, status history                           |
+| V6      | Comments, attachment metadata, notifications                    |
+| V7      | Email verification challenges                                   |
+
+V8 adds assignment acceptance/start/resolution/end metadata, account suspension
+and token version, reassignment reasons and `assignment_evidence`. V9 associates
+attachments/notifications with assignment episodes and notification events. V10
+adds the explicitly reporter-visible resolution summary; private repair notes
+remain private. These applied migrations are preserved, never edited or baselined
+by FF-15. The isolated launcher validates database ownership before Flyway starts.
 
 Spring Boot manages Flyway versions through the existing parent. The Boot 4
 Flyway starter provides auto-configuration; the PostgreSQL module supplies

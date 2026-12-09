@@ -17,7 +17,7 @@ public class VerificationMailer {
         message.setTo(email);
         message.setSubject("Verify your FixFlow email");
         message.setText("Your FixFlow verification code is " + otp + ". It expires in "
-                + settings.getOtpTtl().toMinutes() + " minutes. If you did not request it, ignore this email.");
+                + settings.getOtpTtl().toSeconds() + " seconds. If you did not request it, ignore this email.");
         sender.send(message);
     }
 }
