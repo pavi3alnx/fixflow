@@ -118,6 +118,7 @@ function Navigation({ close }: { close?: () => void }) {
                 ['users', 'Users'],
                 ['locations', 'Locations'],
                 ['categories', 'Categories'],
+                ['analytics', 'Analytics'],
                 ['notifications', 'Notifications'],
               ]
           ).map(([path, label]) => (
@@ -227,9 +228,11 @@ export function AppShell() {
                       ? user.role === 'REPORTER'
                         ? 'My Requests'
                         : 'Maintenance requests'
-                      : location.pathname.endsWith('/notifications')
-                        ? 'Notifications'
-                        : 'Overview'}
+                      : location.pathname.endsWith('/analytics')
+                        ? 'Analytics'
+                        : location.pathname.endsWith('/notifications')
+                          ? 'Notifications'
+                          : 'Overview'}
             </strong>
           </p>
           <Dropdown.Root>

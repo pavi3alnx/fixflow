@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { analyticsApi } from '../features/analytics/api/analytics-api';
+import { analyticsFixture } from './analytics-fixtures';
 import { App } from '../app/app';
 import { AuthProvider } from '../features/auth/components/auth-provider';
 import { authApi } from '../features/auth/api/auth-api';
@@ -70,6 +72,10 @@ beforeEach(() => {
     totalPages: 0,
   };
   vi.spyOn(requestsApi, 'list').mockResolvedValue(empty);
+  vi.spyOn(requestsApi, 'catalog').mockResolvedValue(empty);
+  vi.spyOn(analyticsApi, 'dashboard').mockImplementation(
+    async (filters, scope) => analyticsFixture(scope, filters),
+  );
   vi.spyOn(technicianApi, 'workload').mockResolvedValue({
     totalActive: 0,
     pendingAcceptance: 0,

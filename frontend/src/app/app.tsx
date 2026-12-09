@@ -14,6 +14,8 @@ import { RequestDetailsPage } from '../features/reporter/pages/request-details-p
 import { NotificationsPage } from '../features/notifications/components/notifications-page';
 import '../styles/reporter.css';
 import '../styles/operations.css';
+import '../styles/analytics.css';
+import { AnalyticsPage } from '../features/analytics/pages/analytics-page';
 import { OperationsDashboard } from '../features/admin/pages/operations-dashboard';
 import { OperationsRequestList } from '../features/requests/components/operations-request-list';
 import { OperationsDetails } from '../features/requests/components/operations-details';
@@ -49,6 +51,7 @@ export function App() {
           <Route element={<AppShell />}>
             <Route path="/profile" element={<ProfilePage />} />
             <Route element={<ProtectedRoute role="REPORTER" />}>
+              <Route path="/reporter/analytics" element={<AnalyticsPage />} />
               <Route path="/reporter" element={<DashboardPage />} />
               <Route path="/reporter/requests" element={<MyRequestsPage />} />
               <Route
@@ -69,6 +72,7 @@ export function App() {
               />
             </Route>
             <Route element={<ProtectedRoute role="TECHNICIAN" />}>
+              <Route path="/technician/analytics" element={<AnalyticsPage />} />
               <Route
                 path="/technician"
                 element={<OperationsDashboard role="technician" />}
@@ -100,6 +104,7 @@ export function App() {
               />
             </Route>
             <Route element={<ProtectedRoute role="ADMIN" />}>
+              <Route path="/admin/analytics" element={<AnalyticsPage />} />
               <Route
                 path="/admin"
                 element={<OperationsDashboard role="admin" />}

@@ -53,6 +53,8 @@ export interface RequestInput {
   suggestedPriority: Priority;
 }
 export interface RequestFilters {
+  submittedFrom?: string;
+  submittedTo?: string;
   page?: number;
   size?: number;
   search?: string;

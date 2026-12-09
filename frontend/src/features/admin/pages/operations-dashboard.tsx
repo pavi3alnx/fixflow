@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button } from '../../../components/ui/button';
 import { Card, Spinner, EmptyState } from '../../../components/ui/feedback';
 import { useAuth } from '../../auth/hooks/auth-context';
@@ -7,10 +7,9 @@ import { requestsApi } from '../../requests/api/requests-api';
 import {
   PageHeading,
   QueryError,
-  readable,
   RequestCard,
 } from '../../requests/components/request-ui';
-import { statuses } from '../../requests/types';
+import { AnalyticsDashboard } from '../../analytics/components/analytics-dashboard';
 import { notificationsApi } from '../../notifications/api/notifications-api';
 import { NotificationList } from '../../notifications/components/notification-list';
 import { WorkloadPanel } from '../../technician/components/workload-panel';
@@ -26,55 +25,10 @@ export function OperationsDashboard({
     queryFn: ({ signal }) =>
       requestsApi.list({ page: 0, size: 5, sort: 'updatedAt,desc' }, signal),
   });
-  const wanted =
-    role === 'admin' ? statuses : ['ASSIGNED', 'IN_PROGRESS', 'ON_HOLD'];
-  const counts = useQueries({
-    queries: wanted.map((status) => ({
-      queryKey: ['requests', 'count', role, status],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        requestsApi.list({ status, size: 1 }, signal),
-    })),
-  });
   const updates = useQuery({
     queryKey: ['notifications', 'operations-recent', role],
     queryFn: ({ signal }) => notificationsApi.list(0, false, signal),
   });
-  const attention = new Set(
-    role === 'admin'
-      ? ['OPEN', 'VERIFIED', 'REOPENED', 'RESOLVED', 'CONFIRMED']
-      : [],
-  );
-  const countCard = (status: string, index: number) => (
-    <Link
-      className={`card summary-card ${attention.has(status) ? 'needs-confirmation' : ''}`}
-      key={status}
-      to={`/${role}/requests?status=${status}`}
-    >
-      <span>{readable(status)}</span>
-      <strong>
-        {counts[index].isSuccess
-          ? counts[index].data?.totalElements
-          : counts[index].isError
-            ? 'Unavailable'
-            : '—'}
-      </strong>
-      <small>
-        {status === 'OPEN'
-          ? 'Awaiting verification'
-          : status === 'RESOLVED'
-            ? 'Awaiting reporter confirmation'
-            : status === 'CONFIRMED'
-              ? 'Awaiting administrative closure'
-              : status === 'VERIFIED'
-                ? 'Awaiting assignment'
-                : status === 'REOPENED'
-                  ? 'Awaiting review'
-                  : ['CLOSED', 'REJECTED'].includes(status)
-                    ? 'Historical requests'
-                    : 'View queue'}
-      </small>
-    </Link>
-  );
   return (
     <>
       <PageHeading
@@ -97,53 +51,7 @@ export function OperationsDashboard({
           </Link>
         </Button>
       </PageHeading>
-      <h2 className="operations-count-heading">
-        Request totals and current work
-      </h2>
-      <section className="summary-grid" aria-label="Operations counts">
-        <Card className="summary-card">
-          <span>
-            {role === 'admin' ? 'Total requests' : 'Current assignments'}
-          </span>
-          <strong>
-            {recent.isSuccess
-              ? recent.data.totalElements
-              : recent.isError
-                ? 'Unavailable'
-                : '—'}
-          </strong>
-          <small>
-            {role === 'admin'
-              ? 'All submitted requests'
-              : 'Assigned to you now'}
-          </small>
-        </Card>
-        {wanted.map(
-          (status, index) => !attention.has(status) && countCard(status, index),
-        )}
-      </section>
-      {role === 'admin' && (
-        <section
-          className="operations-attention"
-          aria-label="Queues requiring attention"
-        >
-          <div className="section-heading">
-            <h2>Queues requiring attention</h2>
-          </div>
-          <div className="summary-grid">
-            {wanted.map(
-              (status, index) =>
-                attention.has(status) && countCard(status, index),
-            )}
-          </div>
-        </section>
-      )}
-      {counts.some((q) => q.isError) && (
-        <QueryError
-          error={new Error('Some operational counts are unavailable.')}
-          retry={() => counts.forEach((q) => void q.refetch())}
-        />
-      )}
+      <AnalyticsDashboard />
       <div className="reporter-columns">
         <section>
           <div className="section-heading">
