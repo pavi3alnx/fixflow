@@ -250,3 +250,19 @@ Technician and administrator workspaces now use the real role-scoped request, as
 ## FF-13 optional category suggestions
 
 The reporter form can request an advisory category through authenticated Spring Boot, explicitly apply it, or keep choosing manually. Submission remains independent of ML availability. See [ML category suggestions](../docs/ml-category-suggestion.md) for the API, internal service configuration, privacy, actual synthetic evaluation limitations, fallback behavior, CI and verification commands. No ML service token belongs in frontend configuration.
+
+## FF-14 analytics and usability
+
+Reporter, technician and administrator dashboards use the authenticated,
+role-scoped PostgreSQL analytics snapshot. Charts cover current statuses,
+category/building distributions, created/completed daily trends and authorized
+technician workload. UTC date/reference filters persist in the URL, status
+cards carry matching list filters, and lists expose date bounds and active
+filter feedback. Exact chart tables, explicit refresh/error states and adaptive
+grids support keyboard, tablet and mobile use without an added chart dependency.
+
+See [Analytics contracts, metric definitions and verification](../docs/analytics-usability.md)
+for role/ownership boundaries, reopened episodes, duration formulas, database
+fixtures, responsive review and limitations. Run the frontend CI commands listed
+above to reproduce checks. Backend, Frontend and ML CI remain independent;
+deployment/CD remains planned for FF-15.

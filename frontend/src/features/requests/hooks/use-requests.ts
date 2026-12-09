@@ -66,5 +66,6 @@ export function useRefreshRequests() {
     Promise.all([
       cache.invalidateQueries({ queryKey: ['requests'] }),
       cache.invalidateQueries({ queryKey: ['notifications'] }),
+      cache.invalidateQueries({ queryKey: ['analytics'] }),
     ]);
 }

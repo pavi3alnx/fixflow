@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { analyticsApi } from '../features/analytics/api/analytics-api';
+import { analyticsFixture } from './analytics-fixtures';
 import { App } from '../app/app';
 import { AuthProvider } from '../features/auth/components/auth-provider';
 import { authApi } from '../features/auth/api/auth-api';
@@ -10,7 +12,6 @@ import { ApiError, session } from '../services/api-client';
 import { requestsApi } from '../features/requests/api/requests-api';
 import { notificationsApi } from '../features/notifications/api/notifications-api';
 import {
-  statuses,
   type MaintenanceRequest,
   type Reference,
 } from '../features/requests/types';
@@ -50,6 +51,9 @@ function renderApp(path = '/reporter') {
 beforeEach(() => {
   session.setToken('reporter-test-token');
   vi.spyOn(authApi, 'me').mockResolvedValue(reporter);
+  vi.spyOn(analyticsApi, 'dashboard').mockImplementation(
+    async (filters, scope) => analyticsFixture(scope, filters),
+  );
   vi.spyOn(requestsApi, 'list').mockImplementation(async (filters) =>
     page(
       filters?.size === 1 ? [] : [request],
@@ -104,21 +108,33 @@ afterEach(() => {
 });
 
 describe('reporter dashboard and request lists', () => {
-  it('uses bounded scoped queries and displays server totals for every status', async () => {
+  it('uses a scoped analytics snapshot and a bounded recent-request query', async () => {
     renderApp();
     expect(
       await screen.findByRole('heading', { name: 'Welcome, Campus' }),
     ).toBeInTheDocument();
-    const counts = screen.getByRole('region', { name: 'Request counts' });
-    await waitFor(() =>
-      expect(within(counts).getByText('24')).toBeInTheDocument(),
+    const counts = screen.getByRole('region', {
+      name: 'Maintenance analytics',
+    });
+    const totalLink = await within(counts).findByRole('link', {
+      name: 'Requests submitted',
+    });
+    expect(
+      within(totalLink.parentElement!).getByText('24'),
+    ).toBeInTheDocument();
+    expect(
+      within(counts)
+        .getByRole('table', { name: 'Current request statuses, exact counts' })
+        .querySelectorAll('tbody tr'),
+    ).toHaveLength(10);
+    expect(analyticsApi.dashboard).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: expect.any(String),
+        to: expect.any(String),
+      }),
+      'REPORTER',
+      expect.any(AbortSignal),
     );
-    expect(await within(counts).findAllByText('3')).toHaveLength(10);
-    for (const status of statuses)
-      expect(requestsApi.list).toHaveBeenCalledWith(
-        { status, size: 1 },
-        expect.any(AbortSignal),
-      );
     expect(requestsApi.list).toHaveBeenCalledWith(
       { page: 0, size: 5, sort: 'updatedAt,desc' },
       expect.any(AbortSignal),
@@ -191,15 +207,58 @@ describe('reporter dashboard and request lists', () => {
     );
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
+  it('preserves analytics date boundaries in server filters and resets pagination on edits', async () => {
+    renderApp(
+      '/reporter/requests?page=2&status=OPEN&submittedFrom=2026-11-01T00:00:00Z&submittedTo=2026-11-04T00:00:00Z',
+    );
+    const user = userEvent.setup();
+    const from = await screen.findByLabelText('Created from (UTC)');
+    expect(requestsApi.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        page: 2,
+        status: 'OPEN',
+        submittedFrom: '2026-11-01T00:00:00Z',
+        submittedTo: '2026-11-04T00:00:00Z',
+      }),
+      expect.any(AbortSignal),
+    );
+    await user.clear(from);
+    await waitFor(() =>
+      expect(requestsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          page: 0,
+          submittedFrom: undefined,
+          submittedTo: '2026-11-04T00:00:00Z',
+        }),
+        expect.any(AbortSignal),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() =>
+      expect(requestsApi.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          page: 0,
+          status: undefined,
+          submittedFrom: undefined,
+          submittedTo: undefined,
+        }),
+        expect.any(AbortSignal),
+      ),
+    );
+    expect(screen.getByText(/Active filters: None/)).toBeInTheDocument();
+  });
   it('does not show fabricated zero counts while dashboard queries are pending', async () => {
     vi.mocked(requestsApi.list).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(analyticsApi.dashboard).mockImplementation(
+      () => new Promise(() => {}),
+    );
     renderApp();
     expect(
       await screen.findByText('Loading recent requests'),
     ).toBeInTheDocument();
     expect(
       within(
-        screen.getByRole('region', { name: 'Request counts' }),
+        screen.getByRole('region', { name: 'Maintenance analytics' }),
       ).queryByText('0'),
     ).not.toBeInTheDocument();
   });

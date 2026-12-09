@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -16,7 +16,14 @@ import {
 export function MyRequestsPage() {
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get('search') ?? '');
-  const page = Math.min(100000, Math.max(0, Number(params.get('page')) || 0));
+  const currentSearch = params.get('search') ?? '';
+  useEffect(() => {
+    setSearch(currentSearch);
+  }, [currentSearch]);
+  const page = Math.min(
+    100000,
+    Math.max(0, Math.trunc(Number(params.get('page')) || 0)),
+  );
   const status = statuses.find((s) => s === params.get('status')) ?? '';
   const priority = priorities.find((s) => s === params.get('priority')) ?? '';
   const sorts = [
@@ -31,6 +38,8 @@ export function MyRequestsPage() {
   const query = useRequests({
     page,
     size: 10,
+    submittedFrom: params.get('submittedFrom') || undefined,
+    submittedTo: params.get('submittedTo') || undefined,
     search: params.get('search')?.slice(0, 100) ?? '',
     status: status || undefined,
     priority: priority || undefined,
@@ -76,6 +85,32 @@ export function MyRequestsPage() {
           </div>
         </form>
         <div className="filter-grid">
+          <label>
+            Created from (UTC)
+            <Input
+              type="date"
+              value={params.get('submittedFrom')?.slice(0, 10) ?? ''}
+              onChange={(e) =>
+                filter(
+                  'submittedFrom',
+                  e.target.value ? e.target.value + 'T00:00:00Z' : '',
+                )
+              }
+            />
+          </label>
+          <label>
+            Created before (UTC, exclusive)
+            <Input
+              type="date"
+              value={params.get('submittedTo')?.slice(0, 10) ?? ''}
+              onChange={(e) =>
+                filter(
+                  'submittedTo',
+                  e.target.value ? e.target.value + 'T00:00:00Z' : '',
+                )
+              }
+            />
+          </label>
           <label>
             Status
             <select
@@ -154,6 +189,18 @@ export function MyRequestsPage() {
           </Button>
         </div>
       </Card>
+      <p className="filter-feedback" role="status">
+        {query.isFetching ? 'Updating results. ' : ''}Active filters:{' '}
+        {Array.from(params.entries())
+          .filter(([key]) => key !== 'page')
+          .map(
+            ([key, value]) =>
+              `${({ submittedFrom: 'Created from UTC', submittedTo: 'Created before UTC', buildingId: 'Building', categoryId: 'Category', priority: 'Official priority', search: 'Search', status: 'Status', sort: 'Sort' } as Record<string, string>)[key] ?? key}: ${value}`,
+          )
+          .join(' | ') || 'None'}
+        . Search matches title or description; dates are UTC with an exclusive
+        end boundary.
+      </p>
       {query.isPending ? (
         <Spinner label="Loading requests" />
       ) : query.isError ? (

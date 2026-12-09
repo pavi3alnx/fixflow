@@ -1,16 +1,14 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, EmptyState, Spinner } from '../../../components/ui/feedback';
 import { useAuth } from '../../auth/hooks/auth-context';
-import { requestsApi } from '../../requests/api/requests-api';
 import { useRequests } from '../../requests/hooks/use-requests';
-import { statuses } from '../../requests/types';
+import { AnalyticsDashboard } from '../../analytics/components/analytics-dashboard';
 import {
   PageHeading,
   QueryError,
-  readable,
   RequestCard,
 } from '../../requests/components/request-ui';
 import { notificationsApi } from '../../notifications/api/notifications-api';
@@ -18,13 +16,6 @@ import { NotificationList } from '../../notifications/components/notification-li
 export function DashboardPage() {
   const { user } = useAuth();
   const recent = useRequests({ page: 0, size: 5, sort: 'updatedAt,desc' });
-  const counts = useQueries({
-    queries: statuses.map((status) => ({
-      queryKey: ['requests', 'count', status],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        requestsApi.list({ status, size: 1 }, signal),
-    })),
-  });
   const updates = useQuery({
     queryKey: ['notifications', 'recent'],
     queryFn: ({ signal }) => notificationsApi.list(0, false, signal),
@@ -42,48 +33,7 @@ export function DashboardPage() {
           </Link>
         </Button>
       </PageHeading>
-      <section className="summary-grid" aria-label="Request counts">
-        <Card className="summary-card">
-          <span>Total requests</span>
-          <strong>
-            {recent.isPending
-              ? '—'
-              : recent.isError
-                ? 'Unavailable'
-                : recent.data.totalElements}
-          </strong>
-          <small>Submitted by you</small>
-        </Card>
-        {statuses.map((status, index) => (
-          <Link
-            key={status}
-            to={`/reporter/requests?status=${status}`}
-            className={`card summary-card ${status === 'RESOLVED' ? 'needs-confirmation' : ''}`}
-          >
-            <span>{readable(status)}</span>
-            <strong>
-              {counts[index].isPending
-                ? '—'
-                : counts[index].isError
-                  ? 'Unavailable'
-                  : counts[index].data?.totalElements}
-            </strong>
-            <small>
-              {status === 'RESOLVED' ? 'Awaiting your review' : 'View requests'}
-            </small>
-          </Link>
-        ))}
-      </section>
-      {counts.some((q) => q.isError) && (
-        <QueryError
-          error={new Error('Some status counts could not be loaded.')}
-          retry={() =>
-            counts.forEach((q) => {
-              if (q.isError) void q.refetch();
-            })
-          }
-        />
-      )}
+      <AnalyticsDashboard />
       <div className="reporter-columns">
         <section>
           <div className="section-heading">

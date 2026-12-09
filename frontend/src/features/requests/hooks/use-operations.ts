@@ -3,8 +3,8 @@ export function useRefreshOperations() {
   const cache = useQueryClient();
   return () =>
     Promise.all(
-      ['requests', 'operations', 'notifications', 'catalog'].map((key) =>
-        cache.invalidateQueries({ queryKey: [key] }),
+      ['requests', 'operations', 'notifications', 'catalog', 'analytics'].map(
+        (key) => cache.invalidateQueries({ queryKey: [key] }),
       ),
     );
 }
