@@ -1,0 +1,175 @@
+{"id": "ELECTRICAL-01", "incidentGroup": "ELECTRICAL-01", "categoryCode": "ELECTRICAL", "description": "The lecture theatre ceiling lights flicker whenever the projector starts."}
+{"id": "ELECTRICAL-02", "incidentGroup": "ELECTRICAL-02", "categoryCode": "ELECTRICAL", "description": "A wall socket in the chemistry lab sparks when a plug is inserted."}
+{"id": "ELECTRICAL-03", "incidentGroup": "ELECTRICAL-03", "categoryCode": "ELECTRICAL", "description": "The corridor circuit breaker trips every afternoon even with appliances unplugged."}
+{"id": "ELECTRICAL-04", "incidentGroup": "ELECTRICAL-04", "categoryCode": "ELECTRICAL", "description": "An exposed electrical wire hangs beside the stairwell light switch."}
+{"id": "ELECTRICAL-05", "incidentGroup": "ELECTRICAL-05", "categoryCode": "ELECTRICAL", "description": "The emergency exit sign has stopped illuminating above the library door."}
+{"id": "ELECTRICAL-06", "incidentGroup": "ELECTRICAL-06", "categoryCode": "ELECTRICAL", "description": "Only half the reading lamps on the second floor receive power."}
+{"id": "ELECTRICAL-07", "incidentGroup": "ELECTRICAL-07", "categoryCode": "ELECTRICAL", "description": "There is a burning smell from the distribution board outside the workshop."}
+{"id": "ELECTRICAL-08", "incidentGroup": "ELECTRICAL-08", "categoryCode": "ELECTRICAL", "description": "The outdoor floodlight stays off after sunset despite a working timer."}
+{"id": "ELECTRICAL-09", "incidentGroup": "ELECTRICAL-09", "categoryCode": "ELECTRICAL", "description": "A damaged switch plate leaves live contacts visible near the entrance."}
+{"id": "ELECTRICAL-10", "incidentGroup": "ELECTRICAL-10", "categoryCode": "ELECTRICAL", "description": "The elevator lobby fluorescent tube buzzes loudly and flashes."}
+{"id": "ELECTRICAL-11", "incidentGroup": "ELECTRICAL-11", "categoryCode": "ELECTRICAL", "description": "Power sockets in the computer room have no electricity but the lights work."}
+{"id": "ELECTRICAL-12", "incidentGroup": "ELECTRICAL-12", "categoryCode": "ELECTRICAL", "description": "A loose plug connection on the desk outlet becomes hot during use."}
+{"id": "ELECTRICAL-13", "incidentGroup": "ELECTRICAL-13", "categoryCode": "ELECTRICAL", "description": "The residual current safety switch will not reset after yesterday's storm."}
+{"id": "ELECTRICAL-14", "incidentGroup": "ELECTRICAL-14", "categoryCode": "ELECTRICAL", "description": "The hall lighting dimmer no longer responds and the lamps remain at full brightness."}
+{"id": "ELECTRICAL-15", "incidentGroup": "ELECTRICAL-15", "categoryCode": "ELECTRICAL", "description": "A broken bulb has left sharp glass in the light fitting over the stairs."}
+{"id": "ELECTRICAL-16", "incidentGroup": "ELECTRICAL-16", "categoryCode": "ELECTRICAL", "description": "The solar pathway light battery enclosure has a melted electrical connector."}
+{"id": "ELECTRICAL-17", "incidentGroup": "ELECTRICAL-17", "categoryCode": "ELECTRICAL", "description": "A power cable running into the seminar room is frayed at its strain relief."}
+{"id": "ELECTRICAL-18", "incidentGroup": "ELECTRICAL-18", "categoryCode": "ELECTRICAL", "description": "There is a crackling noise inside the fuse box on the ground floor."}
+{"id": "ELECTRICAL-19", "incidentGroup": "ELECTRICAL-19", "categoryCode": "ELECTRICAL", "description": "The laboratory bench electrical isolator is stuck and cannot turn off power."}
+{"id": "ELECTRICAL-20", "incidentGroup": "ELECTRICAL-20", "categoryCode": "ELECTRICAL", "description": "A ceiling fan speed controller smells burnt when adjusted."}
+{"id": "ELECTRICAL-21", "incidentGroup": "ELECTRICAL-21", "categoryCode": "ELECTRICAL", "description": "The security light near parking repeatedly turns on in broad daylight."}
+{"id": "ELECTRICAL-22", "incidentGroup": "ELECTRICAL-22", "categoryCode": "ELECTRICAL", "description": "A desk lamp gives a small electric shock when its metal base is touched."}
+{"id": "ELECTRICAL-23", "incidentGroup": "ELECTRICAL-23", "categoryCode": "ELECTRICAL", "description": "The classroom lites blink and the switch makes a snapping sound."}
+{"id": "ELECTRICAL-24", "incidentGroup": "ELECTRICAL-24", "categoryCode": "ELECTRICAL", "description": "We need an electrician to inspect an overloaded extension outlet at reception."}
+{"id": "PLUMBING-01", "incidentGroup": "PLUMBING-01", "categoryCode": "PLUMBING", "description": "Water is leaking from the bathroom sink pipe beneath the basin."}
+{"id": "PLUMBING-02", "incidentGroup": "PLUMBING-02", "categoryCode": "PLUMBING", "description": "The washroom tap will not close and water runs continuously."}
+{"id": "PLUMBING-03", "incidentGroup": "PLUMBING-03", "categoryCode": "PLUMBING", "description": "A toilet cistern keeps refilling loudly after flushing."}
+{"id": "PLUMBING-04", "incidentGroup": "PLUMBING-04", "categoryCode": "PLUMBING", "description": "The floor drain in the changing room backs up during showers."}
+{"id": "PLUMBING-05", "incidentGroup": "PLUMBING-05", "categoryCode": "PLUMBING", "description": "A burst supply pipe is flooding the service passage."}
+{"id": "PLUMBING-06", "incidentGroup": "PLUMBING-06", "categoryCode": "PLUMBING", "description": "The drinking fountain has almost no water pressure."}
+{"id": "PLUMBING-07", "incidentGroup": "PLUMBING-07", "categoryCode": "PLUMBING", "description": "The kitchen sink trap drips onto the cupboard below."}
+{"id": "PLUMBING-08", "incidentGroup": "PLUMBING-08", "categoryCode": "PLUMBING", "description": "A blocked urinal is overflowing in the men's restroom."}
+{"id": "PLUMBING-09", "incidentGroup": "PLUMBING-09", "categoryCode": "PLUMBING", "description": "The shower mixer only supplies scalding water and cannot be adjusted."}
+{"id": "PLUMBING-10", "incidentGroup": "PLUMBING-10", "categoryCode": "PLUMBING", "description": "Rainwater from a cracked downpipe is pouring against the building wall."}
+{"id": "PLUMBING-11", "incidentGroup": "PLUMBING-11", "categoryCode": "PLUMBING", "description": "The shutoff valve under the laboratory sink is seized."}
+{"id": "PLUMBING-12", "incidentGroup": "PLUMBING-12", "categoryCode": "PLUMBING", "description": "Wastewater returns through the laundry drain when another sink empties."}
+{"id": "PLUMBING-13", "incidentGroup": "PLUMBING-13", "categoryCode": "PLUMBING", "description": "The flush handle on the accessible toilet has snapped off."}
+{"id": "PLUMBING-14", "incidentGroup": "PLUMBING-14", "categoryCode": "PLUMBING", "description": "The irrigation sprinkler pipe has a visible split near the garden tap."}
+{"id": "PLUMBING-15", "incidentGroup": "PLUMBING-15", "categoryCode": "PLUMBING", "description": "A water meter fitting is leaking steadily beside the maintenance shed."}
+{"id": "PLUMBING-16", "incidentGroup": "PLUMBING-16", "categoryCode": "PLUMBING", "description": "The rooftop tank float valve no longer stops incoming water."}
+{"id": "PLUMBING-17", "incidentGroup": "PLUMBING-17", "categoryCode": "PLUMBING", "description": "A clogged basin empties very slowly although the surface is clean."}
+{"id": "PLUMBING-18", "incidentGroup": "PLUMBING-18", "categoryCode": "PLUMBING", "description": "There is no water at any taps in the west wing."}
+{"id": "PLUMBING-19", "incidentGroup": "PLUMBING-19", "categoryCode": "PLUMBING", "description": "A sewer inspection cover is bubbling with wastewater after use."}
+{"id": "PLUMBING-20", "incidentGroup": "PLUMBING-20", "categoryCode": "PLUMBING", "description": "The hose connection at the sports ground leaks whenever opened."}
+{"id": "PLUMBING-21", "incidentGroup": "PLUMBING-21", "categoryCode": "PLUMBING", "description": "The bathroom faucet rattles and sends water sideways from a cracked spout."}
+{"id": "PLUMBING-22", "incidentGroup": "PLUMBING-22", "categoryCode": "PLUMBING", "description": "A pipe joint above the washroom ceiling is dripping after every flush."}
+{"id": "PLUMBING-23", "incidentGroup": "PLUMBING-23", "categoryCode": "PLUMBING", "description": "The toilet wont flush and the bowl stays full of water."}
+{"id": "PLUMBING-24", "incidentGroup": "PLUMBING-24", "categoryCode": "PLUMBING", "description": "The hot water supply pipe insulation is wet around a leaking union."}
+{"id": "HVAC-01", "incidentGroup": "HVAC-01", "categoryCode": "HVAC", "description": "The air conditioner in the seminar room runs but the room stays hot."}
+{"id": "HVAC-02", "incidentGroup": "HVAC-02", "categoryCode": "HVAC", "description": "The ventilation grille above the studio is blowing dusty air."}
+{"id": "HVAC-03", "incidentGroup": "HVAC-03", "categoryCode": "HVAC", "description": "The laboratory extraction fan has stopped pulling fumes out."}
+{"id": "HVAC-04", "incidentGroup": "HVAC-04", "categoryCode": "HVAC", "description": "A heating radiator in the lecture hall remains cold despite an open valve."}
+{"id": "HVAC-05", "incidentGroup": "HVAC-05", "categoryCode": "HVAC", "description": "The air handling unit makes a heavy rattling noise during operation."}
+{"id": "HVAC-06", "incidentGroup": "HVAC-06", "categoryCode": "HVAC", "description": "Condensation is dripping from the AC indoor unit onto the carpet."}
+{"id": "HVAC-07", "incidentGroup": "HVAC-07", "categoryCode": "HVAC", "description": "The room thermostat shows an error and cannot change the temperature."}
+{"id": "HVAC-08", "incidentGroup": "HVAC-08", "categoryCode": "HVAC", "description": "The ventilation duct has come loose above the workshop ceiling."}
+{"id": "HVAC-09", "incidentGroup": "HVAC-09", "categoryCode": "HVAC", "description": "The auditorium supply air smells musty whenever cooling starts."}
+{"id": "HVAC-10", "incidentGroup": "HVAC-10", "categoryCode": "HVAC", "description": "The split AC outdoor compressor keeps shutting down after a minute."}
+{"id": "HVAC-11", "incidentGroup": "HVAC-11", "categoryCode": "HVAC", "description": "The exhaust fan in the changing room spins slowly and barely moves air."}
+{"id": "HVAC-12", "incidentGroup": "HVAC-12", "categoryCode": "HVAC", "description": "The central heating pump vibrates through the seminar room wall."}
+{"id": "HVAC-13", "incidentGroup": "HVAC-13", "categoryCode": "HVAC", "description": "An air conditioning refrigerant line has frost on its outer surface."}
+{"id": "HVAC-14", "incidentGroup": "HVAC-14", "categoryCode": "HVAC", "description": "The return air filter housing is broken and cannot hold a filter securely."}
+{"id": "HVAC-15", "incidentGroup": "HVAC-15", "categoryCode": "HVAC", "description": "Warm air comes from the cooling vents in the computer lab."}
+{"id": "HVAC-16", "incidentGroup": "HVAC-16", "categoryCode": "HVAC", "description": "The wall mounted AC remote receiver does not respond to any remote."}
+{"id": "HVAC-17", "incidentGroup": "HVAC-17", "categoryCode": "HVAC", "description": "The fan coil motor squeals even at its lowest speed."}
+{"id": "HVAC-18", "incidentGroup": "HVAC-18", "categoryCode": "HVAC", "description": "There is a constant high pitched whistle from the fresh air damper."}
+{"id": "HVAC-19", "incidentGroup": "HVAC-19", "categoryCode": "HVAC", "description": "The lecture hall heating stays on after the thermostat is switched off."}
+{"id": "HVAC-20", "incidentGroup": "HVAC-20", "categoryCode": "HVAC", "description": "A ventilation control panel reports a failed supply fan."}
+{"id": "HVAC-21", "incidentGroup": "HVAC-21", "categoryCode": "HVAC", "description": "The AC condensate drain tray fills up inside the ceiling unit."}
+{"id": "HVAC-22", "incidentGroup": "HVAC-22", "categoryCode": "HVAC", "description": "An extraction hood has lost suction although its power indicator is lit."}
+{"id": "HVAC-23", "incidentGroup": "HVAC-23", "categoryCode": "HVAC", "description": "The clasroom aircon is freezing cold and its temperature buttons dont work."}
+{"id": "HVAC-24", "incidentGroup": "HVAC-24", "categoryCode": "HVAC", "description": "The library cooling unit cycles every few seconds and never cools evenly."}
+{"id": "FURNITURE-01", "incidentGroup": "FURNITURE-01", "categoryCode": "FURNITURE", "description": "A chair leg snapped in the lecture room and the seat is unstable."}
+{"id": "FURNITURE-02", "incidentGroup": "FURNITURE-02", "categoryCode": "FURNITURE", "description": "The study desk top has separated from its metal frame."}
+{"id": "FURNITURE-03", "incidentGroup": "FURNITURE-03", "categoryCode": "FURNITURE", "description": "A filing cabinet drawer will not slide closed."}
+{"id": "FURNITURE-04", "incidentGroup": "FURNITURE-04", "categoryCode": "FURNITURE", "description": "The bookshelf in the reading area leans forward when loaded."}
+{"id": "FURNITURE-05", "incidentGroup": "FURNITURE-05", "categoryCode": "FURNITURE", "description": "A cupboard door hinge has pulled out of the wooden panel."}
+{"id": "FURNITURE-06", "incidentGroup": "FURNITURE-06", "categoryCode": "FURNITURE", "description": "The folding table locking brace does not latch securely."}
+{"id": "FURNITURE-07", "incidentGroup": "FURNITURE-07", "categoryCode": "FURNITURE", "description": "A classroom bench has a deep split along its seating surface."}
+{"id": "FURNITURE-08", "incidentGroup": "FURNITURE-08", "categoryCode": "FURNITURE", "description": "The adjustable chair backrest slips down under light pressure."}
+{"id": "FURNITURE-09", "incidentGroup": "FURNITURE-09", "categoryCode": "FURNITURE", "description": "One caster wheel has fallen off the office chair."}
+{"id": "FURNITURE-10", "incidentGroup": "FURNITURE-10", "categoryCode": "FURNITURE", "description": "The reception sofa cushion support has collapsed."}
+{"id": "FURNITURE-11", "incidentGroup": "FURNITURE-11", "categoryCode": "FURNITURE", "description": "The desk drawer handle is broken and has a sharp exposed screw."}
+{"id": "FURNITURE-12", "incidentGroup": "FURNITURE-12", "categoryCode": "FURNITURE", "description": "A laboratory stool has a loose welded footrest."}
+{"id": "FURNITURE-13", "incidentGroup": "FURNITURE-13", "categoryCode": "FURNITURE", "description": "The mobile whiteboard stand has a bent support leg."}
+{"id": "FURNITURE-14", "incidentGroup": "FURNITURE-14", "categoryCode": "FURNITURE", "description": "A conference table edge strip is peeling away and catching sleeves."}
+{"id": "FURNITURE-15", "incidentGroup": "FURNITURE-15", "categoryCode": "FURNITURE", "description": "The locker door is misaligned and catches against the frame."}
+{"id": "FURNITURE-16", "incidentGroup": "FURNITURE-16", "categoryCode": "FURNITURE", "description": "The wooden library chair seat is detached on one side."}
+{"id": "FURNITURE-17", "incidentGroup": "FURNITURE-17", "categoryCode": "FURNITURE", "description": "A shelving bracket has bent under normal book storage."}
+{"id": "FURNITURE-18", "incidentGroup": "FURNITURE-18", "categoryCode": "FURNITURE", "description": "The height adjustment lever on a drafting chair is broken."}
+{"id": "FURNITURE-19", "incidentGroup": "FURNITURE-19", "categoryCode": "FURNITURE", "description": "The folding partition screen frame has a broken caster mount."}
+{"id": "FURNITURE-20", "incidentGroup": "FURNITURE-20", "categoryCode": "FURNITURE", "description": "A shared office desk has a wobbly crossbar that needs tightening."}
+{"id": "FURNITURE-21", "incidentGroup": "FURNITURE-21", "categoryCode": "FURNITURE", "description": "The canteen table surface has swollen and cracked at its edge."}
+{"id": "FURNITURE-22", "incidentGroup": "FURNITURE-22", "categoryCode": "FURNITURE", "description": "The lecture desk writing arm has broken away from the chair."}
+{"id": "FURNITURE-23", "incidentGroup": "FURNITURE-23", "categoryCode": "FURNITURE", "description": "The cuboard shelf fell because both support pegs snapped."}
+{"id": "FURNITURE-24", "incidentGroup": "FURNITURE-24", "categoryCode": "FURNITURE", "description": "A storage cabinet lock is jammed with its key turning freely."}
+{"id": "NETWORK-01", "incidentGroup": "NETWORK-01", "categoryCode": "NETWORK", "description": "The Wi-Fi in the lecture hall connects but shows no internet access."}
+{"id": "NETWORK-02", "incidentGroup": "NETWORK-02", "categoryCode": "NETWORK", "description": "The ethernet port at the library desk has no link light."}
+{"id": "NETWORK-03", "incidentGroup": "NETWORK-03", "categoryCode": "NETWORK", "description": "The campus wireless network keeps disconnecting during online classes."}
+{"id": "NETWORK-04", "incidentGroup": "NETWORK-04", "categoryCode": "NETWORK", "description": "A network cable has a broken retaining clip at the computer lab wall socket."}
+{"id": "NETWORK-05", "incidentGroup": "NETWORK-05", "categoryCode": "NETWORK", "description": "The access point outside the seminar room has stopped broadcasting."}
+{"id": "NETWORK-06", "incidentGroup": "NETWORK-06", "categoryCode": "NETWORK", "description": "Wired computers in the east wing cannot obtain an IP address."}
+{"id": "NETWORK-07", "incidentGroup": "NETWORK-07", "categoryCode": "NETWORK", "description": "The lab network switch is showing a failed uplink indicator."}
+{"id": "NETWORK-08", "incidentGroup": "NETWORK-08", "categoryCode": "NETWORK", "description": "The internet connection is extremely slow only in the hostel common room."}
+{"id": "NETWORK-09", "incidentGroup": "NETWORK-09", "categoryCode": "NETWORK", "description": "The wireless signal disappears near the rear seats of the auditorium."}
+{"id": "NETWORK-10", "incidentGroup": "NETWORK-10", "categoryCode": "NETWORK", "description": "DNS lookups fail on the departmental network although the gateway responds."}
+{"id": "NETWORK-11", "incidentGroup": "NETWORK-11", "categoryCode": "NETWORK", "description": "The meeting room video system cannot reach the campus network."}
+{"id": "NETWORK-12", "incidentGroup": "NETWORK-12", "categoryCode": "NETWORK", "description": "The fibre patch cable in the communications cabinet appears damaged."}
+{"id": "NETWORK-13", "incidentGroup": "NETWORK-13", "categoryCode": "NETWORK", "description": "There is no network connectivity after a wall data outlet was replaced."}
+{"id": "NETWORK-14", "incidentGroup": "NETWORK-14", "categoryCode": "NETWORK", "description": "The campus guest Wi-Fi captive portal never loads on several devices."}
+{"id": "NETWORK-15", "incidentGroup": "NETWORK-15", "categoryCode": "NETWORK", "description": "The teaching lab loses wired connectivity whenever the network rack warms up."}
+{"id": "NETWORK-16", "incidentGroup": "NETWORK-16", "categoryCode": "NETWORK", "description": "The router restarts repeatedly and all connected rooms lose internet."}
+{"id": "NETWORK-17", "incidentGroup": "NETWORK-17", "categoryCode": "NETWORK", "description": "A damaged RJ45 connector is stuck inside a desk data socket."}
+{"id": "NETWORK-18", "incidentGroup": "NETWORK-18", "categoryCode": "NETWORK", "description": "The access point status light is red and clients cannot authenticate."}
+{"id": "NETWORK-19", "incidentGroup": "NETWORK-19", "categoryCode": "NETWORK", "description": "The new office workstation sees no ethernet connection on a known good cable."}
+{"id": "NETWORK-20", "incidentGroup": "NETWORK-20", "categoryCode": "NETWORK", "description": "Network packets are dropping between the library and the main campus switch."}
+{"id": "NETWORK-21", "incidentGroup": "NETWORK-21", "categoryCode": "NETWORK", "description": "Students cannot join the university SSID from the north corridor."}
+{"id": "NETWORK-22", "incidentGroup": "NETWORK-22", "categoryCode": "NETWORK", "description": "The wireless network reports connected without an assigned address."}
+{"id": "NETWORK-23", "incidentGroup": "NETWORK-23", "categoryCode": "NETWORK", "description": "The wifi keeps droping in the study room but mobile data works."}
+{"id": "NETWORK-24", "incidentGroup": "NETWORK-24", "categoryCode": "NETWORK", "description": "The network patch panel socket is loose and its connection is intermittent."}
+{"id": "CLEANING-01", "incidentGroup": "CLEANING-01", "categoryCode": "CLEANING", "description": "The classroom floor is covered in spilled juice and needs mopping."}
+{"id": "CLEANING-02", "incidentGroup": "CLEANING-02", "categoryCode": "CLEANING", "description": "The waste bins behind the canteen have not been emptied."}
+{"id": "CLEANING-03", "incidentGroup": "CLEANING-03", "categoryCode": "CLEANING", "description": "There is litter scattered across the courtyard after an event."}
+{"id": "CLEANING-04", "incidentGroup": "CLEANING-04", "categoryCode": "CLEANING", "description": "A coffee spill has left a sticky patch on the library carpet."}
+{"id": "CLEANING-05", "incidentGroup": "CLEANING-05", "categoryCode": "CLEANING", "description": "The restroom mirrors and washbasins need routine cleaning, with no blockage."}
+{"id": "CLEANING-06", "incidentGroup": "CLEANING-06", "categoryCode": "CLEANING", "description": "The sports hall changing area smells of uncollected rubbish."}
+{"id": "CLEANING-07", "incidentGroup": "CLEANING-07", "categoryCode": "CLEANING", "description": "A pile of cardboard packaging is blocking the recycling collection point."}
+{"id": "CLEANING-08", "incidentGroup": "CLEANING-08", "categoryCode": "CLEANING", "description": "The stair handrails are greasy and need wiping down."}
+{"id": "CLEANING-09", "incidentGroup": "CLEANING-09", "categoryCode": "CLEANING", "description": "Food scraps remain on the cafeteria tables after lunch."}
+{"id": "CLEANING-10", "incidentGroup": "CLEANING-10", "categoryCode": "CLEANING", "description": "A puddle from a tipped water bottle needs cleaning in the corridor."}
+{"id": "CLEANING-11", "incidentGroup": "CLEANING-11", "categoryCode": "CLEANING", "description": "The windows inside the reading room are covered in dust."}
+{"id": "CLEANING-12", "incidentGroup": "CLEANING-12", "categoryCode": "CLEANING", "description": "The toilet floor needs disinfecting after heavy use; fixtures work normally."}
+{"id": "CLEANING-13", "incidentGroup": "CLEANING-13", "categoryCode": "CLEANING", "description": "Broken glass from a dropped bottle needs safe collection outside the hall."}
+{"id": "CLEANING-14", "incidentGroup": "CLEANING-14", "categoryCode": "CLEANING", "description": "The laboratory floor has muddy shoe marks but no chemical spill."}
+{"id": "CLEANING-15", "incidentGroup": "CLEANING-15", "categoryCode": "CLEANING", "description": "The general waste container is overflowing onto the pavement."}
+{"id": "CLEANING-16", "incidentGroup": "CLEANING-16", "categoryCode": "CLEANING", "description": "There are cobwebs around the ceiling corners of the seminar room."}
+{"id": "CLEANING-17", "incidentGroup": "CLEANING-17", "categoryCode": "CLEANING", "description": "Bird droppings cover the outdoor benches and walkway."}
+{"id": "CLEANING-18", "incidentGroup": "CLEANING-18", "categoryCode": "CLEANING", "description": "A visitor spilled tea over the reception desk and surrounding floor."}
+{"id": "CLEANING-19", "incidentGroup": "CLEANING-19", "categoryCode": "CLEANING", "description": "The recycling bins contain leaking food bags and need washing."}
+{"id": "CLEANING-20", "incidentGroup": "CLEANING-20", "categoryCode": "CLEANING", "description": "The lecture theatre seats need vacuuming after a crowded event."}
+{"id": "CLEANING-21", "incidentGroup": "CLEANING-21", "categoryCode": "CLEANING", "description": "There is a persistent smell from a dirty bin in the studio."}
+{"id": "CLEANING-22", "incidentGroup": "CLEANING-22", "categoryCode": "CLEANING", "description": "The entrance mats are soaked with tracked-in mud and need cleaning."}
+{"id": "CLEANING-23", "incidentGroup": "CLEANING-23", "categoryCode": "CLEANING", "description": "The washrom needs a mop and the paper litter picked up."}
+{"id": "CLEANING-24", "incidentGroup": "CLEANING-24", "categoryCode": "CLEANING", "description": "Dust and packaging debris remain after furniture was delivered."}
+{"id": "OTHER-01", "incidentGroup": "OTHER-01", "categoryCode": "OTHER", "description": "A cracked window pane in the corridor needs replacement."}
+{"id": "OTHER-02", "incidentGroup": "OTHER-02", "categoryCode": "OTHER", "description": "The entrance door closer slams the door too hard."}
+{"id": "OTHER-03", "incidentGroup": "OTHER-03", "categoryCode": "OTHER", "description": "The walkway paving slabs are uneven and create a trip hazard."}
+{"id": "OTHER-04", "incidentGroup": "OTHER-04", "categoryCode": "OTHER", "description": "A roof tile has slipped above the main entrance."}
+{"id": "OTHER-05", "incidentGroup": "OTHER-05", "categoryCode": "OTHER", "description": "The fence panel beside the bicycle parking has fallen over."}
+{"id": "OTHER-06", "incidentGroup": "OTHER-06", "categoryCode": "OTHER", "description": "The fire extinguisher inspection tag is out of date."}
+{"id": "OTHER-07", "incidentGroup": "OTHER-07", "categoryCode": "OTHER", "description": "The automatic door sensor does not detect approaching visitors."}
+{"id": "OTHER-08", "incidentGroup": "OTHER-08", "categoryCode": "OTHER", "description": "A damaged ceiling tile is hanging loose in the seminar room."}
+{"id": "OTHER-09", "incidentGroup": "OTHER-09", "categoryCode": "OTHER", "description": "The noticeboard glass cover is cracked."}
+{"id": "OTHER-10", "incidentGroup": "OTHER-10", "categoryCode": "OTHER", "description": "The stair railing has come loose from the concrete wall."}
+{"id": "OTHER-11", "incidentGroup": "OTHER-11", "categoryCode": "OTHER", "description": "There is a wasp nest attached to the building entrance canopy."}
+{"id": "OTHER-12", "incidentGroup": "OTHER-12", "categoryCode": "OTHER", "description": "The wall paint is flaking near the reception sign."}
+{"id": "OTHER-13", "incidentGroup": "OTHER-13", "categoryCode": "OTHER", "description": "A tree branch is leaning over the pedestrian path after strong wind."}
+{"id": "OTHER-14", "incidentGroup": "OTHER-14", "categoryCode": "OTHER", "description": "The parking barrier arm has been struck and is bent."}
+{"id": "OTHER-15", "incidentGroup": "OTHER-15", "categoryCode": "OTHER", "description": "A classroom door lock will not release with the issued key."}
+{"id": "OTHER-16", "incidentGroup": "OTHER-16", "categoryCode": "OTHER", "description": "The roof gutter bracket has pulled away from the fascia."}
+{"id": "OTHER-17", "incidentGroup": "OTHER-17", "categoryCode": "OTHER", "description": "The tactile paving marker near the ramp is missing."}
+{"id": "OTHER-18", "incidentGroup": "OTHER-18", "categoryCode": "OTHER", "description": "A window latch has snapped and the window cannot be secured."}
+{"id": "OTHER-19", "incidentGroup": "OTHER-19", "categoryCode": "OTHER", "description": "The building number sign has detached from its mounting."}
+{"id": "OTHER-20", "incidentGroup": "OTHER-20", "categoryCode": "OTHER", "description": "A small crack has appeared across the plaster above the office doorway."}
+{"id": "OTHER-21", "incidentGroup": "OTHER-21", "categoryCode": "OTHER", "description": "The roller blind cord has broken in the examination room."}
+{"id": "OTHER-22", "incidentGroup": "OTHER-22", "categoryCode": "OTHER", "description": "A fire door seal has torn away along the lower edge."}
+{"id": "OTHER-23", "incidentGroup": "OTHER-23", "categoryCode": "OTHER", "description": "The entrnce ramp surface is chipped and catches wheelchair wheels."}
+{"id": "OTHER-24", "incidentGroup": "OTHER-24", "categoryCode": "OTHER", "description": "Something in the corridor needs inspection; the location photo will provide more detail."}
+{"id": "ELECTRICAL-01b", "incidentGroup": "ELECTRICAL-01", "categoryCode": "ELECTRICAL", "description": "When the projector switches on, the lecture theatre overhead lighting starts flickering."}
+{"id": "PLUMBING-01b", "incidentGroup": "PLUMBING-01", "categoryCode": "PLUMBING", "description": "The pipe below the bathroom washbasin is leaking water onto the floor."}
+{"id": "HVAC-01b", "incidentGroup": "HVAC-01", "categoryCode": "HVAC", "description": "Cooling is switched on in the seminar room but the air conditioning leaves it hot."}
+{"id": "FURNITURE-01b", "incidentGroup": "FURNITURE-01", "categoryCode": "FURNITURE", "description": "One leg of a lecture room chair has broken and it cannot be sat on safely."}
+{"id": "NETWORK-01b", "incidentGroup": "NETWORK-01", "categoryCode": "NETWORK", "description": "I can join the lecture hall wireless network but cannot get internet service."}
+{"id": "CLEANING-01b", "incidentGroup": "CLEANING-01", "categoryCode": "CLEANING", "description": "Juice has been spilled over the teaching room floor; please arrange a mop."}
+{"id": "OTHER-01b", "incidentGroup": "OTHER-01", "categoryCode": "OTHER", "description": "Please replace the damaged glass pane in the corridor window."}

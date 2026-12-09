@@ -246,3 +246,7 @@ target WCAG 2.2 AA; no formal conformance claim is made.
 ## FF-12 operations interfaces
 
 Technician and administrator workspaces now use the real role-scoped request, assignment, workflow, catalog and notification APIs. See [Operations interface](../docs/operations-interface.md) for routes, onboarding, reporter-summary privacy, repair evidence, exact concurrency tokens, user-management boundaries, own work history and verification limits. Both CI workflows remain unchanged; CD remains planned for FF-15.
+
+## FF-13 optional category suggestions
+
+The reporter form can request an advisory category through authenticated Spring Boot, explicitly apply it, or keep choosing manually. Submission remains independent of ML availability. See [ML category suggestions](../docs/ml-category-suggestion.md) for the API, internal service configuration, privacy, actual synthetic evaluation limitations, fallback behavior, CI and verification commands. No ML service token belongs in frontend configuration.
